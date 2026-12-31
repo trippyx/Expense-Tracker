@@ -45,14 +45,41 @@
       min-width: 0;
     }
     #mobileBottomNav {
-      padding-bottom: env(safe-area-inset-bottom);
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.72);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    html.dark #mobileBottomNav {
+      background: rgba(15, 23, 42, 0.72) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 0 16px 38px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    #mobileLiquidPill {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 12px rgba(16, 185, 129, 0.12);
+      transition: transform 0.36s cubic-bezier(0.32, 1.15, 0.6, 1);
+    }
+    html.dark #mobileLiquidPill {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(52, 211, 153, 0.3);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 14px rgba(16, 185, 129, 0.18);
+    }
+    .mobile-nav-btn {
+      position: relative;
+      z-index: 1;
+      transition: color 0.2s ease, transform 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
     }
     .mobile-nav-btn.active {
       color: #059669;
+      transform: scale(1.04);
     }
-    html.dark #mobileBottomNav {
-      background-color: rgba(15, 23, 42, 0.95) !important;
-      border-color: #1e293b !important;
+    .mobile-nav-btn:active {
+      transform: scale(0.95);
     }
     html.dark .mobile-nav-btn.active {
       color: #34d399;
@@ -128,8 +155,12 @@
       background-color: rgba(79, 70, 229, 0.15) !important;
     }
     html.dark .bg-emerald-50\/30,
+    html.dark .bg-emerald-50\/70,
     html.dark .bg-emerald-50 {
       background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+    html.dark .bg-rose-50\/70 {
+      background-color: rgba(244, 63, 94, 0.14) !important;
     }
     html.dark .border-slate-200,
     html.dark .border-slate-100,
@@ -972,6 +1003,19 @@ create policy "own_wealth_all" on public.wealth_items
             <option value="">No — don't adjust any loan</option>
           </select>
         </div>
+        <div id="mInvLinkWrap" class="hidden rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 space-y-2">
+          <label for="mInvId" class="block text-[11px] font-semibold text-emerald-800">Belongs to an investment? (Optional)</label>
+          <select id="mInvId" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">No — don't adjust any investment</option>
+          </select>
+          <div id="mInvActionRow" class="hidden space-y-1.5">
+            <select id="mInvAction" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="subtract">− Debit / Withdraw from investment</option>
+              <option value="add">+ Add / Invest into investment</option>
+            </select>
+            <p id="mInvPreview" class="text-[11px] font-medium text-emerald-800"></p>
+          </div>
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="btnCancelAddModal" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
           <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Save Entry</button>
@@ -1049,26 +1093,27 @@ create policy "own_wealth_all" on public.wealth_items
     </div>
   </div>
 
-  <!-- Mobile Bottom Navigation Bar -->
-  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200" aria-label="Mobile navigation">
-    <div class="grid grid-cols-5 h-16">
-      <button type="button" data-tab="dashboard" class="mobile-nav-btn active flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-500">
+  <!-- Mobile Liquid Glass Bottom Navigation Bar -->
+  <nav id="mobileBottomNav" class="md:hidden fixed left-3 right-3 z-40 rounded-[28px] p-1.5" aria-label="Mobile navigation">
+    <div class="relative grid grid-cols-5 h-14">
+      <div id="mobileLiquidPill" class="absolute inset-y-0 left-0 w-1/5 rounded-[22px] pointer-events-none" style="transform: translateX(0%);"></div>
+      <button type="button" data-tab="dashboard" class="mobile-nav-btn active flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
         <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
         <span>Overview</span>
       </button>
-      <button type="button" data-tab="transactions" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-500">
+      <button type="button" data-tab="transactions" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
         <i data-lucide="list" class="w-5 h-5"></i>
         <span>History</span>
       </button>
-      <button type="button" data-tab="wealth" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-500">
+      <button type="button" data-tab="wealth" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
         <i data-lucide="pie-chart" class="w-5 h-5"></i>
         <span>Wealth</span>
       </button>
-      <button type="button" data-tab="upload" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-500">
+      <button type="button" data-tab="upload" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
         <i data-lucide="upload-cloud" class="w-5 h-5"></i>
         <span>Upload</span>
       </button>
-      <button type="button" id="btnMobileMore" data-more="true" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-500">
+      <button type="button" id="btnMobileMore" data-more="true" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
         <i data-lucide="menu" class="w-5 h-5"></i>
         <span>More</span>
       </button>
@@ -1127,6 +1172,7 @@ create policy "own_wealth_all" on public.wealth_items
       'Health & Medical',
       'Entertainment',
       'Loan',
+      'Investment',
       'Opening Balance',
       'Income / Salary',
       'Refund / Cashback',
@@ -1144,6 +1190,7 @@ create policy "own_wealth_all" on public.wealth_items
       'Health & Medical': '#14b8a6',
       'Entertainment': '#f59e0b',
       'Loan': '#ef4444',
+      'Investment': '#059669',
       'Opening Balance': '#0ea5e9',
       'Income / Salary': '#22c55e',
       'Refund / Cashback': '#84cc16',
@@ -1854,6 +1901,12 @@ create policy "own_wealth_all" on public.wealth_items
         const active = btn.dataset.more ? isMoreTab : btn.dataset.tab === name;
         btn.classList.toggle('active', active);
       });
+      const liquidPill = document.getElementById('mobileLiquidPill');
+      if (liquidPill) {
+        const tabOrder = ['dashboard', 'transactions', 'wealth', 'upload'];
+        const idx = isMoreTab ? 4 : Math.max(0, tabOrder.indexOf(name));
+        liquidPill.style.transform = `translateX(${idx * 100}%)`;
+      }
       if (window.innerWidth < 768) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -2927,29 +2980,101 @@ create policy "own_wealth_all" on public.wealth_items
       document.getElementById('btnExportCsv2').addEventListener('click', exportCsv);
 
       // Add Manual Modal
-      const refreshModalLoans = () => {
-        const wrap = document.getElementById('mLoanLinkWrap');
-        const sel = document.getElementById('mLoanId');
-        const isDebit = document.getElementById('mType').value === 'debit';
-        const loans = (Array.isArray(state.wealthItems) ? state.wealthItems : []).filter(w => w.kind === 'loan');
-        if (isDebit && loans.length > 0) {
-          sel.innerHTML = `<option value="">No — don't adjust any loan</option>` +
-            loans.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)} — ${formatINR(l.amount)} left</option>`).join('');
-          wrap.classList.remove('hidden');
-        } else {
-          sel.value = '';
-          wrap.classList.add('hidden');
+      const updateInvPreview = () => {
+        const actionRow = document.getElementById('mInvActionRow');
+        const preview = document.getElementById('mInvPreview');
+        const invId = document.getElementById('mInvId').value;
+        if (!invId) {
+          actionRow.classList.add('hidden');
+          preview.textContent = '';
+          return;
         }
+        actionRow.classList.remove('hidden');
+        const items = Array.isArray(state.wealthItems) ? state.wealthItems : [];
+        const inv = items.find(w => w.id === invId && w.kind === 'investment');
+        if (!inv) return;
+        const current = Number(inv.amount) || 0;
+        const amt = parseFloat(document.getElementById('mAmount').value) || 0;
+        const action = document.getElementById('mInvAction').value;
+        const next = action === 'add'
+          ? Math.round((current + amt) * 100) / 100
+          : Math.max(0, Math.round((current - amt) * 100) / 100);
+        const sign = action === 'add' ? '+' : '−';
+        preview.textContent = amt > 0
+          ? `${inv.name}: ${formatINR(current)} → ${formatINR(next)} (${sign}${formatINR(amt)})`
+          : `${inv.name}: Current ${formatINR(current)}`;
       };
-      document.getElementById('mType').addEventListener('change', refreshModalLoans);
+
+      const refreshModalWealthLinks = () => {
+        const items = Array.isArray(state.wealthItems) ? state.wealthItems : [];
+        const isDebit = document.getElementById('mType').value === 'debit';
+
+        const loanWrap = document.getElementById('mLoanLinkWrap');
+        const loanSel = document.getElementById('mLoanId');
+        const loans = items.filter(w => w.kind === 'loan');
+        if (isDebit && loans.length > 0) {
+          loanSel.innerHTML = `<option value="">No — don't adjust any loan</option>` +
+            loans.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)} — ${formatINR(l.amount)} left</option>`).join('');
+          loanWrap.classList.remove('hidden');
+        } else {
+          loanSel.value = '';
+          loanWrap.classList.add('hidden');
+        }
+
+        const invWrap = document.getElementById('mInvLinkWrap');
+        const invSel = document.getElementById('mInvId');
+        const investments = items.filter(w => w.kind === 'investment');
+        if (investments.length > 0) {
+          const prevVal = invSel.value;
+          invSel.innerHTML = `<option value="">No — don't adjust any investment</option>` +
+            investments.map(inv => `<option value="${escapeHtml(inv.id)}">${escapeHtml(inv.name)} — ${formatINR(inv.amount)}</option>`).join('');
+          if (prevVal && investments.some(inv => inv.id === prevVal)) invSel.value = prevVal;
+          invWrap.classList.remove('hidden');
+        } else {
+          invSel.value = '';
+          invWrap.classList.add('hidden');
+        }
+        updateInvPreview();
+      };
+      document.getElementById('mType').addEventListener('change', () => {
+        const isDebit = document.getElementById('mType').value === 'debit';
+        if (document.getElementById('mInvId').value) {
+          document.getElementById('mInvAction').value = isDebit ? 'add' : 'subtract';
+        }
+        refreshModalWealthLinks();
+      });
       document.getElementById('mLoanId').addEventListener('change', e => {
         if (e.target.value) {
+          document.getElementById('mInvId').value = '';
           document.getElementById('mCat').value = 'Loan';
+          updateInvPreview();
         }
       });
+      document.getElementById('mInvId').addEventListener('change', e => {
+        if (e.target.value) {
+          document.getElementById('mLoanId').value = '';
+          document.getElementById('mCat').value = 'Investment';
+          document.getElementById('mType').value = 'credit';
+          document.getElementById('mInvAction').value = 'subtract';
+          refreshModalWealthLinks();
+        } else {
+          updateInvPreview();
+        }
+      });
+      document.getElementById('mInvAction').addEventListener('change', e => {
+        if (document.getElementById('mInvId').value) {
+          document.getElementById('mType').value = e.target.value === 'add' ? 'debit' : 'credit';
+          refreshModalWealthLinks();
+        } else {
+          updateInvPreview();
+        }
+      });
+      document.getElementById('mAmount').addEventListener('input', updateInvPreview);
       const openAdd = () => {
         document.getElementById('mDate').value = new Date().toISOString().slice(0, 10);
-        refreshModalLoans();
+        document.getElementById('mInvId').value = '';
+        document.getElementById('mLoanId').value = '';
+        refreshModalWealthLinks();
         document.getElementById('addModal').classList.remove('hidden');
       };
       const closeAdd = () => document.getElementById('addModal').classList.add('hidden');
@@ -2971,13 +3096,27 @@ create policy "own_wealth_all" on public.wealth_items
           date, description, amount, type, category, isTransfer, source: 'manual'
         };
         const linkedLoanId = document.getElementById('mLoanId').value;
-        let loanMsg = '';
+        const linkedInvId = document.getElementById('mInvId').value;
+        const invAction = document.getElementById('mInvAction').value;
+        let wealthMsg = '';
         if (type === 'debit' && linkedLoanId && Array.isArray(state.wealthItems)) {
           const loan = state.wealthItems.find(w => w.id === linkedLoanId && w.kind === 'loan');
           if (loan) {
             loan.amount = Math.max(0, Math.round(((Number(loan.amount) || 0) - amount) * 100) / 100);
             upsertWealthSupabase(loan);
-            loanMsg = ` · Reduced "${loan.name}" by ${formatINR(amount)}`;
+            wealthMsg = ` · Reduced "${loan.name}" by ${formatINR(amount)}`;
+          }
+        } else if (linkedInvId && Array.isArray(state.wealthItems)) {
+          const inv = state.wealthItems.find(w => w.id === linkedInvId && w.kind === 'investment');
+          if (inv) {
+            const current = Number(inv.amount) || 0;
+            inv.amount = invAction === 'add'
+              ? Math.round((current + amount) * 100) / 100
+              : Math.max(0, Math.round((current - amount) * 100) / 100);
+            upsertWealthSupabase(inv);
+            wealthMsg = invAction === 'add'
+              ? ` · Added ${formatINR(amount)} to "${inv.name}"`
+              : ` · Debited ${formatINR(amount)} from "${inv.name}"`;
           }
         }
         state.transactions.push(newEntry);
@@ -2987,7 +3126,7 @@ create policy "own_wealth_all" on public.wealth_items
         e.target.reset();
         closeAdd();
         renderAll();
-        showToast('Transaction added' + loanMsg);
+        showToast('Transaction added' + wealthMsg);
       });
 
       // Clear Demo Data Modal
