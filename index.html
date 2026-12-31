@@ -2083,6 +2083,12 @@ create policy "own_rows_all" on public.transactions
       } catch (e) { /* Ignore */ }
     }
 
+    function maybeAutoPush(txList) {
+      if (sbUser && sbClient && state.sbAutoSync !== false && Array.isArray(txList) && txList.length > 0) {
+        sbPush(txList, true);
+      }
+    }
+
     // ============== CSV EXPORT ============== 
     function exportCsv() {
       const header = ['Date', 'Description', 'Category', 'Type', 'Amount', 'Transfer', 'Source'];
