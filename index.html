@@ -1165,6 +1165,11 @@ create policy "own_rows_all" on public.transactions
             item.category = e.target.value;
             // Keep manual Transfer checkbox under user control
             saveState();
+            if (sbUser && sbClient && state.sbAutoSync !== false) {
+              sbClient.from('transactions').update({ category: item.category }).eq('id', String(item.id)).eq('user_id', sbUser.id).then(({ error }) => {
+                if (error) showToast(`Supabase update failed: ${error.message}`, 'warn');
+              });
+            }
             renderDashboard();
             showToast('Category updated');
           }
@@ -1177,6 +1182,11 @@ create policy "own_rows_all" on public.transactions
           if (item) {
             item.isTransfer = e.target.checked;
             saveState();
+            if (sbUser && sbClient && state.sbAutoSync !== false) {
+              sbClient.from('transactions').update({ is_transfer: item.isTransfer }).eq('id', String(item.id)).eq('user_id', sbUser.id).then(({ error }) => {
+                if (error) showToast(`Supabase update failed: ${error.message}`, 'warn');
+              });
+            }
             renderAll();
           }
         });
@@ -1187,6 +1197,11 @@ create policy "own_rows_all" on public.transactions
           const id = e.currentTarget.dataset.id;
           state.transactions = state.transactions.filter(x => x.id !== id);
           saveState();
+          if (sbUser && sbClient && state.sbAutoSync !== false) {
+            sbClient.from('transactions').delete().eq('id', String(id)).eq('user_id', sbUser.id).then(({ error }) => {
+              if (error) showToast(`Supabase delete failed: ${error.message}`, 'warn');
+            });
+          }
           renderAll();
           showToast('Transaction deleted');
         });
@@ -2183,6 +2198,9 @@ create policy "own_rows_all" on public.transactions
           }
           showToast(`Opening balance inflow of ${formatINR(val)} saved & applied!`);
         } else {
+          if (sbUser && sbClient && state.sbAutoSync !== false) {
+            sbClient.from('transactions').delete().eq('id', 'opening_balance_inflow').eq('user_id', sbUser.id).then(() => {});
+          }
           showToast('Opening balance cleared');
         }
         saveState();
@@ -2313,6 +2331,11 @@ create policy "own_rows_all" on public.transactions
         state.duplicatesSkipped = 0;
         state.isDemo = false;
         saveState();
+        if (sbUser && sbClient && state.sbAutoSync !== false) {
+          sbClient.from('transactions').delete().eq('user_id', sbUser.id).then(({ error }) => {
+            if (error) showToast(`Supabase clear failed: ${error.message}`, 'warn');
+          });
+        }
         document.getElementById('confirmModal').classList.add('hidden');
         renderAll();
         showToast('All transactions cleared');
