@@ -341,11 +341,14 @@
           <h2 class="text-xl font-bold text-slate-900">Financial Overview</h2>
           <p class="text-sm text-slate-500">Unified view of statement uploads, manual entries, and Supabase cloud sync.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <label for="dashMonthFilter" class="text-xs font-medium text-slate-600">Period:</label>
           <select id="dashMonthFilter" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="all">All Months</option>
           </select>
+          <button id="btnCopySummary" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap" title="Copy summary for selected period">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Copy Summary
+          </button>
         </div>
       </div>
 
@@ -2633,6 +2636,9 @@ create policy "own_wealth_all" on public.wealth_items
             </td>
             <td class="px-4 py-3 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
+                <button data-id="${escapeHtml(t.id)}" class="tx-dup-btn p-1 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50" title="Duplicate with today's date">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
                 <button data-id="${escapeHtml(t.id)}" class="tx-edit-btn p-1 rounded-md text-slate-400 hover:text-emerald-600 hover:bg-emerald-50" title="Edit">
                   <i data-lucide="pencil" class="w-4 h-4"></i>
                 </button>
@@ -2676,6 +2682,13 @@ create policy "own_wealth_all" on public.wealth_items
             }
             renderAll();
           }
+        });
+      });
+
+      tbody.querySelectorAll('.tx-dup-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const id = e.currentTarget.dataset.id;
+          if (typeof window.openDuplicateTxModal === 'function') window.openDuplicateTxModal(id);
         });
       });
 
@@ -4105,6 +4118,35 @@ create policy "own_wealth_all" on public.wealth_items
 
       // Dashboard controls
       document.getElementById('dashMonthFilter').addEventListener('change', renderDashboard);
+      document.getElementById('btnCopySummary').addEventListener('click', () => {
+        const period = document.getElementById('dashMonthFilter').value;
+        const list = period === 'all' ? state.transactions : state.transactions.filter(t => monthKey(t.date) === period);
+        const expenses = list.filter(t => t.type === 'debit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0);
+        const income = list.filter(t => t.type === 'credit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0);
+        const net = income - expenses;
+        const catTotals = {};
+        list.filter(t => t.type === 'debit' && !t.isTransfer).forEach(t => {
+          catTotals[t.category || 'Other'] = (catTotals[t.category || 'Other'] || 0) + t.amount;
+        });
+        const top3 = Object.entries(catTotals).sort((a, b) => b[1] - a[1]).slice(0, 3)
+          .map(([c, amt], i) => `${i + 1}. ${c}: ${formatINR(amt)}`).join('\n');
+        const periodTitle = period === 'all' ? 'All Months' : monthLabel(period);
+        const bal = document.getElementById('kpiCurrentBalance').textContent;
+        const nw = document.getElementById('nwTotal').textContent;
+        const summary = [
+          `RupeeFlow Summary (${periodTitle})`,
+          `Income: ${formatINR(income)}`,
+          `Expenses: ${formatINR(expenses)}`,
+          `Net Cashflow: ${net < 0 ? '-' : ''}${formatINR(Math.abs(net))}`,
+          `Current Balance: ${bal} | Net Worth: ${nw}`,
+          top3 ? `Top Categories:\n${top3}` : ''
+        ].filter(Boolean).join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summary).then(() => showToast('Financial summary copied!')).catch(() => fallbackCopy(summary));
+        } else {
+          fallbackCopy(summary);
+        }
+      });
       document.getElementById('btnEditBalance').addEventListener('click', () => {
         window.isBalanceEditing = !window.isBalanceEditing;
         renderDashboard();
@@ -4525,6 +4567,23 @@ create policy "own_wealth_all" on public.wealth_items
         document.getElementById('addModalTitle').textContent = 'Add Transaction';
         document.getElementById('btnSaveManualTx').textContent = 'Save Entry';
         document.getElementById('mDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('mWealthLinkId').value = '';
+        refreshModalWealthLinks();
+        document.getElementById('addModal').classList.remove('hidden');
+      };
+      window.openDuplicateTxModal = (id) => {
+        const tx = state.transactions.find(x => String(x.id) === String(id));
+        if (!tx) return;
+        document.getElementById('mEditId').value = '';
+        document.getElementById('addModalTitle').textContent = 'Duplicate Transaction';
+        document.getElementById('btnSaveManualTx').textContent = 'Save Entry';
+        document.getElementById('mDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('mType').value = tx.type || 'debit';
+        document.getElementById('mAmount').value = tx.amount ?? '';
+        document.getElementById('mDesc').value = tx.description || '';
+        document.getElementById('mNote').value = tx.note || '';
+        document.getElementById('mCat').value = CATEGORIES.includes(tx.category) ? tx.category : 'Other';
+        document.getElementById('mTransfer').checked = Boolean(tx.isTransfer);
         document.getElementById('mWealthLinkId').value = '';
         refreshModalWealthLinks();
         document.getElementById('addModal').classList.remove('hidden');
