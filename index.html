@@ -659,6 +659,9 @@
         </select>
       </div>
 
+      <!-- Quick #Tag Filter Chips -->
+      <div id="txTagChips" class="hidden flex flex-wrap items-center gap-1.5"></div>
+
       <!-- Bulk Actions Bar -->
       <div id="txBulkBar" class="hidden card p-3 bg-emerald-50/70 border-emerald-200 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2 text-xs font-semibold text-emerald-800">
@@ -2572,6 +2575,7 @@ create policy "own_wealth_all" on public.wealth_items
 
     function renderTransactions() {
       const q = document.getElementById('txSearch').value.trim().toLowerCase();
+      renderTxTagChips(q);
       const cat = document.getElementById('txCatFilter').value;
       const src = document.getElementById('txSourceFilter').value;
       const typ = document.getElementById('txTypeFilter').value;
@@ -2702,6 +2706,41 @@ create policy "own_wealth_all" on public.wealth_items
         });
       });
       lucide.createIcons();
+    }
+
+    function renderTxTagChips(activeQuery = '') {
+      const container = document.getElementById('txTagChips');
+      if (!container) return;
+      const tagCounts = {};
+      state.transactions.forEach(t => {
+        const matches = String(t.note || '').match(/#[a-zA-Z0-9_-]+/g);
+        if (matches) {
+          matches.forEach(tag => {
+            const lower = tag.toLowerCase();
+            tagCounts[lower] = (tagCounts[lower] || 0) + 1;
+          });
+        }
+      });
+      const tags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
+      if (tags.length === 0) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      container.classList.remove('hidden');
+      container.innerHTML = `<span class="text-[11px] font-semibold text-slate-400 mr-1">Tags:</span>` +
+        tags.map(([tag, count]) => {
+          const isActive = activeQuery === tag;
+          return `<button type="button" data-tx-tag="${escapeHtml(tag)}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${isActive ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${escapeHtml(tag)} <span class="opacity-75">(${count})</span></button>`;
+        }).join('');
+      container.querySelectorAll('[data-tx-tag]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const tag = e.currentTarget.dataset.txTag;
+          const searchInp = document.getElementById('txSearch');
+          searchInp.value = searchInp.value.trim().toLowerCase() === tag ? '' : tag;
+          renderTransactions();
+        });
+      });
     }
 
     function upsertWealthSupabase(item) {
@@ -3893,11 +3932,11 @@ create policy "own_wealth_all" on public.wealth_items
 
     // ============== CSV EXPORT ============== 
     function exportCsv() {
-      const header = ['Date', 'Description', 'Category', 'Type', 'Amount', 'Transfer', 'Source'];
+      const header = ['Date', 'Description', 'Category', 'Type', 'Amount', 'Transfer', 'Source', 'Note'];
       const rows = state.transactions
         .slice()
         .sort((a, b) => b.date.localeCompare(a.date))
-        .map(t => [t.date, `"${String(t.description).replace(/"/g, '""')}"`, t.category, t.type, t.amount, t.isTransfer ? 'Yes' : 'No', t.source]);
+        .map(t => [t.date, `"${String(t.description).replace(/"/g, '""')}"`, t.category, t.type, t.amount, t.isTransfer ? 'Yes' : 'No', t.source, `"${String(t.note || '').replace(/"/g, '""')}"`]);
       const csv = [header.join(','), ...rows.map(r => r.join(','))].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
