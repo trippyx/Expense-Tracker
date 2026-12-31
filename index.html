@@ -352,10 +352,15 @@
       <!-- Current Account Balance Card -->
       <div class="card p-5 border-slate-800 bg-gradient-to-r from-slate-900 to-slate-800 text-white">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="p-1.5 rounded-lg bg-white/10 text-emerald-300"><i data-lucide="landmark" class="w-4 h-4"></i></span>
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Current Account Balance</span>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="p-1.5 rounded-lg bg-white/10 text-emerald-300"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Current Account Balance</span>
+              </div>
+              <button id="btnEditBalance" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition whitespace-nowrap">
+                <i data-lucide="pencil" class="w-3 h-3"></i> <span>Edit</span>
+              </button>
             </div>
             <p id="kpiCurrentBalance" class="mt-2 text-3xl font-bold tracking-tight tabular-nums text-white">₹0</p>
             <p id="balanceBreakdown" class="mt-1 text-xs text-slate-300">Enter your opening balance and click Submit to record it as an inflow.</p>
@@ -376,18 +381,18 @@
       </div>
 
       <!-- Upcoming Recurring Strip (shown when recurring items exist) -->
-      <div id="dashRecurringCard" class="hidden card p-4 border-indigo-200 bg-indigo-50/30 space-y-2.5">
+      <div id="dashRecurringCard" class="hidden card p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="p-1.5 rounded-lg bg-indigo-100 text-indigo-700"><i data-lucide="calendar-clock" class="w-4 h-4"></i></span>
-            <div>
-              <h3 class="text-xs font-bold text-slate-900">Due This Month — Recurring Bills, SIPs &amp; EMIs</h3>
-              <p id="dashRecurringSub" class="text-[11px] text-slate-500">1-tap to log into transactions</p>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600 shrink-0"><i data-lucide="calendar-clock" class="w-4 h-4"></i></span>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+              <h3 class="text-xs font-bold text-slate-900 whitespace-nowrap">Due This Month</h3>
+              <span id="dashRecurringSub" class="text-[11px] font-medium text-slate-500 truncate"></span>
             </div>
           </div>
-          <button id="btnJumpRecurring" type="button" class="text-[11px] font-semibold text-indigo-700 hover:underline whitespace-nowrap">Manage →</button>
+          <button id="btnJumpRecurring" type="button" class="text-[11px] font-semibold text-emerald-600 hover:underline whitespace-nowrap shrink-0">Manage →</button>
         </div>
-        <div id="dashRecurringList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        <div id="dashRecurringList" class="flex gap-2.5 overflow-x-auto pb-0.5 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:overflow-visible"></div>
       </div>
 
       <!-- KPI Cards -->
@@ -563,6 +568,21 @@
             <canvas id="categoryChart"></canvas>
           </div>
         </div>
+      </div>
+
+      <!-- Savings Goals Strip (shown when goals exist) -->
+      <div id="dashGoalsCard" class="hidden card p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="target" class="w-4 h-4"></i></span>
+            <div>
+              <h3 class="text-xs font-bold text-slate-900">Savings Goals</h3>
+              <p id="dashGoalsSub" class="text-[11px] text-slate-500">Track progress toward your targets</p>
+            </div>
+          </div>
+          <button id="btnJumpGoals" type="button" class="text-[11px] font-semibold text-emerald-700 hover:underline whitespace-nowrap">Manage →</button>
+        </div>
+        <div id="dashGoalsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
       </div>
 
       <!-- Recent Transactions -->
@@ -861,6 +881,44 @@
           </table>
         </div>
       </div>
+
+      <!-- Savings Goals Card -->
+      <div class="card p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="target" class="w-4 h-4"></i></span>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Savings Goals</h3>
+              <p class="text-xs text-slate-500">Track targets like Emergency Fund, Travel, or Gadgets.</p>
+            </div>
+          </div>
+          <span id="goalsTotalBadge" class="text-xs font-bold text-emerald-700 tabular-nums">₹0 saved</span>
+        </div>
+
+        <form id="addGoalForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-4">
+            <label for="goalName" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Goal Name</label>
+            <input id="goalName" type="text" required placeholder="e.g. Emergency Fund / Goa Trip" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="goalTarget" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Target (₹)</label>
+            <input id="goalTarget" type="number" step="0.01" min="1" required placeholder="e.g. 100000" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="goalSaved" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Saved (₹)</label>
+            <input id="goalSaved" type="number" step="0.01" min="0" placeholder="0" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="goalDeadline" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Target Date</label>
+            <input id="goalDeadline" type="date" class="w-full px-2 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="sm:col-span-1 flex items-end">
+            <button type="submit" class="w-full px-2 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 flex items-center justify-center" title="Add goal">+</button>
+          </div>
+        </form>
+
+        <div id="goalsListBody" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
     </section>
 
     <!-- TAB 3: UPLOAD STATEMENT -->
@@ -1134,7 +1192,7 @@ create policy "own_wealth_all" on public.wealth_items
 
   <!-- Add Manual Transaction Modal -->
   <div id="addModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 id="addModalTitle" class="text-base font-bold text-slate-900">Add Transaction</h3>
         <button id="btnCloseAddModal" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1173,23 +1231,17 @@ create policy "own_wealth_all" on public.wealth_items
             </label>
           </div>
         </div>
-        <div id="mLoanLinkWrap" class="hidden rounded-xl bg-rose-50/70 border border-rose-200 p-3 space-y-1">
-          <label for="mLoanId" class="block text-[11px] font-semibold text-rose-800">Belongs to a loan? (Optional — auto-reduces balance)</label>
-          <select id="mLoanId" class="w-full px-2.5 py-1.5 rounded-lg border border-rose-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
-            <option value="">No — don't adjust any loan</option>
+        <div id="mWealthLinkWrap" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+          <label for="mWealthLinkId" class="block text-[11px] font-semibold text-slate-700">Link to Loan / Investment / Goal (Optional)</label>
+          <select id="mWealthLinkId" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">None — don't adjust any balance</option>
           </select>
-        </div>
-        <div id="mInvLinkWrap" class="hidden rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 space-y-2">
-          <label for="mInvId" class="block text-[11px] font-semibold text-emerald-800">Belongs to an investment? (Optional)</label>
-          <select id="mInvId" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="">No — don't adjust any investment</option>
-          </select>
-          <div id="mInvActionRow" class="hidden space-y-1.5">
-            <select id="mInvAction" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="subtract">− Debit / Withdraw from investment</option>
-              <option value="add">+ Add / Invest into investment</option>
+          <div id="mWealthActionRow" class="hidden space-y-1.5">
+            <select id="mWealthAction" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="subtract">− Debit / Reduce balance</option>
+              <option value="add">+ Add to balance</option>
             </select>
-            <p id="mInvPreview" class="text-[11px] font-medium text-emerald-800"></p>
+            <p id="mWealthPreview" class="text-[11px] font-medium text-emerald-700"></p>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -1465,6 +1517,7 @@ create policy "own_wealth_all" on public.wealth_items
         rules: DEFAULT_RULES.slice(),
         wealthItems: [],
         recurringItems: [],
+        savingsGoals: [],
         budget: 45000,
         categoryBudgets: {},
         duplicatesSkipped: 0,
@@ -1631,15 +1684,21 @@ create policy "own_wealth_all" on public.wealth_items
     }
 
     function applyLinkedWealthDelta(txList, direction) {
-      if (!Array.isArray(state.wealthItems)) return 0;
       let adjusted = 0;
       txList.forEach(tx => {
         if (!tx || !tx.linkedWealthId || !Number(tx.linkedWealthDelta)) return;
-        const w = state.wealthItems.find(x => x.id === tx.linkedWealthId);
-        if (!w) return;
-        w.amount = Math.max(0, Math.round(((Number(w.amount) || 0) + direction * Number(tx.linkedWealthDelta)) * 100) / 100);
-        upsertWealthSupabase(w);
-        adjusted++;
+        const w = Array.isArray(state.wealthItems) ? state.wealthItems.find(x => x.id === tx.linkedWealthId) : null;
+        if (w) {
+          w.amount = Math.max(0, Math.round(((Number(w.amount) || 0) + direction * Number(tx.linkedWealthDelta)) * 100) / 100);
+          upsertWealthSupabase(w);
+          adjusted++;
+          return;
+        }
+        const g = Array.isArray(state.savingsGoals) ? state.savingsGoals.find(x => x.id === tx.linkedWealthId) : null;
+        if (g) {
+          g.saved = Math.max(0, Math.round(((Number(g.saved) || 0) + direction * Number(tx.linkedWealthDelta)) * 100) / 100);
+          adjusted++;
+        }
       });
       return adjusted;
     }
@@ -1770,6 +1829,16 @@ create policy "own_wealth_all" on public.wealth_items
       const openTxt = openEntry ? ` · Opening inflow: ${formatINR(openEntry.amount)}` : '';
       document.getElementById('balanceBreakdown').textContent = `${formatINR(balCredits)} total inflow − ${formatINR(balDebits)} total outflow${sinceTxt}${openTxt}`;
 
+      const balForm = document.getElementById('openingBalanceForm');
+      const balEditBtn = document.getElementById('btnEditBalance');
+      if (balForm && balEditBtn) {
+        const showForm = currentBal === 0 || window.isBalanceEditing;
+        balForm.classList.toggle('hidden', !showForm);
+        balEditBtn.classList.toggle('hidden', currentBal === 0);
+        const span = balEditBtn.querySelector('span');
+        if (span) span.textContent = window.isBalanceEditing ? 'Close' : 'Edit';
+      }
+
       // Net Worth summary strip (Bank Balance + Investments - Loans)
       const wItems = Array.isArray(state.wealthItems) ? state.wealthItems : [];
       const invItems = wItems.filter(w => w.kind === 'investment');
@@ -1822,6 +1891,7 @@ create policy "own_wealth_all" on public.wealth_items
       renderCategoryBudgets(budgetList, budgetPeriodLabel);
       renderInsights(period, list);
       renderDashboardRecurring();
+      renderDashboardGoals();
 
       // Recent Transactions (top 6)
       const recent = list.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
@@ -1913,16 +1983,23 @@ create policy "own_wealth_all" on public.wealth_items
       }
       card.classList.remove('hidden');
       const pendingTotal = pending.filter(r => r.type !== 'credit').reduce((s, r) => s + (Number(r.amount) || 0), 0);
-      document.getElementById('dashRecurringSub').textContent = `${pending.length} pending for ${monthLabel(curMonth)} · ${formatINR(pendingTotal)} total`;
-      listEl.innerHTML = pending.slice(0, 6).map(r => `
-        <div class="rounded-xl bg-white border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+      document.getElementById('dashRecurringSub').textContent = `${pending.length} pending · ${formatINR(pendingTotal)}`;
+      const todayDay = new Date().getDate();
+      listEl.innerHTML = pending.slice(0, 6).map(r => {
+        const dueDay = Number(r.day) || 1;
+        const isDueOrPast = todayDay >= dueDay;
+        return `
+        <div class="shrink-0 w-56 sm:w-auto rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
           <div class="min-w-0">
-            <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(r.name)}</p>
-            <p class="text-[11px] text-slate-500 tabular-nums">Day ${Number(r.day) || 1} · ${formatINR(r.amount)}</p>
+            <p class="text-xs font-semibold text-slate-900 truncate flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isDueOrPast ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
+              <span class="truncate">${escapeHtml(r.name)}</span>
+            </p>
+            <p class="text-[11px] text-slate-500 tabular-nums mt-0.5">Day ${dueDay} · <span class="font-semibold text-slate-700">${formatINR(r.amount)}</span></p>
           </div>
-          <button type="button" data-rec-log="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shrink-0">Log</button>
-        </div>
-      `).join('');
+          <button type="button" data-rec-log="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold shrink-0">Log</button>
+        </div>`;
+      }).join('');
       listEl.querySelectorAll('[data-rec-log]').forEach(btn => {
         btn.addEventListener('click', e => logRecurringItem(e.currentTarget.dataset.recLog));
       });
@@ -1999,6 +2076,119 @@ create policy "own_wealth_all" on public.wealth_items
           renderRecurring();
           renderDashboardRecurring();
           showToast('Recurring item removed');
+        });
+      });
+    }
+
+    function renderDashboardGoals() {
+      const card = document.getElementById('dashGoalsCard');
+      const listEl = document.getElementById('dashGoalsList');
+      if (!card || !listEl) return;
+      const goals = Array.isArray(state.savingsGoals) ? state.savingsGoals : [];
+      if (goals.length === 0) {
+        card.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      card.classList.remove('hidden');
+      const totalSaved = goals.reduce((s, g) => s + (Number(g.saved) || 0), 0);
+      const totalTarget = goals.reduce((s, g) => s + (Number(g.target) || 0), 0);
+      document.getElementById('dashGoalsSub').textContent = `${formatINR(totalSaved)} saved of ${formatINR(totalTarget)} across ${goals.length} goal${goals.length === 1 ? '' : 's'}`;
+      listEl.innerHTML = goals.slice(0, 6).map(g => {
+        const saved = Number(g.saved) || 0;
+        const target = Math.max(1, Number(g.target) || 1);
+        const pct = Math.min(100, Math.round((saved / target) * 100));
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-slate-900 truncate">${escapeHtml(g.name)}</span>
+              <span class="font-bold tabular-nums ${pct >= 100 ? 'text-emerald-600' : 'text-slate-700'}">${pct}%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            <div class="text-[11px] text-slate-500 tabular-nums">${formatINR(saved)} / ${formatINR(target)}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderGoals() {
+      const container = document.getElementById('goalsListBody');
+      if (!container) return;
+      const goals = Array.isArray(state.savingsGoals) ? state.savingsGoals : [];
+      const totalSaved = goals.reduce((s, g) => s + (Number(g.saved) || 0), 0);
+      document.getElementById('goalsTotalBadge').textContent = `${formatINR(totalSaved)} saved`;
+
+      if (goals.length === 0) {
+        container.innerHTML = '<div class="md:col-span-2 py-6 text-center text-xs text-slate-400">No savings goals yet. Add one above to start tracking!</div>';
+        return;
+      }
+
+      container.innerHTML = goals.map(g => {
+        const saved = Number(g.saved) || 0;
+        const target = Math.max(1, Number(g.target) || 1);
+        const pct = Math.min(100, Math.round((saved / target) * 100));
+        const remaining = Math.max(0, target - saved);
+        const deadlineTxt = g.deadline ? ` · Target ${formatDateShort(g.deadline)}` : '';
+        const statusTxt = remaining === 0 ? 'Goal reached!' : `${formatINR(remaining)} to go${deadlineTxt}`;
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h4 class="text-xs font-bold text-slate-900 truncate">${escapeHtml(g.name)}</h4>
+                <p class="text-[11px] ${remaining === 0 ? 'text-emerald-600 font-semibold' : 'text-slate-500'}">${escapeHtml(statusTxt)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${pct >= 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700'}">${pct}%</span>
+                <button type="button" data-goal-del="${escapeHtml(g.id)}" class="p-1 text-slate-400 hover:text-rose-600" title="Remove goal">×</button>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-xs">
+                <span class="text-[11px] text-slate-500">Saved:</span>
+                <input type="number" step="0.01" min="0" data-goal-saved="${escapeHtml(g.id)}" class="w-24 px-2 py-1 rounded border border-slate-200 bg-white text-xs font-semibold tabular-nums" value="${saved}" />
+                <span class="text-[11px] text-slate-500">/ ${formatINR(target)}</span>
+              </div>
+              <button type="button" data-goal-topup="${escapeHtml(g.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold whitespace-nowrap">+ ₹1,000</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      container.querySelectorAll('[data-goal-saved]').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const g = (state.savingsGoals || []).find(x => x.id === e.currentTarget.dataset.goalSaved);
+          if (g) {
+            g.saved = Math.max(0, parseFloat(e.currentTarget.value) || 0);
+            saveState();
+            renderGoals();
+            renderDashboardGoals();
+            showToast(`Updated "${g.name}"`);
+          }
+        });
+      });
+      container.querySelectorAll('[data-goal-topup]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const g = (state.savingsGoals || []).find(x => x.id === e.currentTarget.dataset.goalTopup);
+          if (g) {
+            g.saved = Math.round(((Number(g.saved) || 0) + 1000) * 100) / 100;
+            saveState();
+            renderGoals();
+            renderDashboardGoals();
+            showToast(`Added ₹1,000 to "${g.name}"`);
+          }
+        });
+      });
+      container.querySelectorAll('[data-goal-del]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const id = e.currentTarget.dataset.goalDel;
+          state.savingsGoals = (state.savingsGoals || []).filter(x => x.id !== id);
+          saveState();
+          renderGoals();
+          renderDashboardGoals();
+          showToast('Goal removed');
         });
       });
     }
@@ -2519,6 +2709,7 @@ create policy "own_wealth_all" on public.wealth_items
         });
       });
       renderRecurring();
+      renderGoals();
       lucide.createIcons();
     }
 
@@ -3527,6 +3718,29 @@ create policy "own_wealth_all" on public.wealth_items
       document.getElementById('btnJumpInvestments').addEventListener('click', () => switchTab('wealth'));
       document.getElementById('btnJumpLoans').addEventListener('click', () => switchTab('wealth'));
       document.getElementById('btnJumpRecurring').addEventListener('click', () => switchTab('wealth'));
+      document.getElementById('btnJumpGoals').addEventListener('click', () => switchTab('wealth'));
+
+      document.getElementById('addGoalForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('goalName').value.trim();
+        const target = parseFloat(document.getElementById('goalTarget').value);
+        const saved = Math.max(0, parseFloat(document.getElementById('goalSaved').value) || 0);
+        const deadline = document.getElementById('goalDeadline').value || '';
+        if (!name || !(target > 0)) return;
+        if (!Array.isArray(state.savingsGoals)) state.savingsGoals = [];
+        state.savingsGoals.push({
+          id: 'goal_' + Date.now(),
+          name,
+          target,
+          saved,
+          deadline
+        });
+        saveState();
+        e.target.reset();
+        renderGoals();
+        renderDashboardGoals();
+        showToast(`Added goal: ${name}`);
+      });
 
       document.getElementById('recWealthLink').addEventListener('change', e => {
         const id = e.target.value;
@@ -3606,8 +3820,16 @@ create policy "own_wealth_all" on public.wealth_items
 
       // Dashboard controls
       document.getElementById('dashMonthFilter').addEventListener('change', renderDashboard);
+      document.getElementById('btnEditBalance').addEventListener('click', () => {
+        window.isBalanceEditing = !window.isBalanceEditing;
+        renderDashboard();
+        if (window.isBalanceEditing) {
+          document.getElementById('openingBalanceInput').focus();
+        }
+      });
       document.getElementById('openingBalanceForm').addEventListener('submit', e => {
         e.preventDefault();
+        window.isBalanceEditing = false;
         const val = parseFloat(document.getElementById('openingBalanceInput').value);
         const asOf = document.getElementById('balanceAsOfInput').value || new Date().toISOString().slice(0, 10);
         if (isNaN(val) || val < 0) {
@@ -3840,6 +4062,7 @@ create policy "own_wealth_all" on public.wealth_items
           rules: state.rules,
           wealthItems: state.wealthItems || [],
           recurringItems: state.recurringItems || [],
+          savingsGoals: state.savingsGoals || [],
           budget: state.budget,
           categoryBudgets: state.categoryBudgets || {},
           openingBalance: state.openingBalance || 0,
@@ -3871,6 +4094,7 @@ create policy "own_wealth_all" on public.wealth_items
           if (Array.isArray(data.rules)) state.rules = data.rules;
           if (Array.isArray(data.wealthItems)) state.wealthItems = data.wealthItems;
           if (Array.isArray(data.recurringItems)) state.recurringItems = data.recurringItems;
+          if (Array.isArray(data.savingsGoals)) state.savingsGoals = data.savingsGoals;
           if (Number(data.budget) > 0) state.budget = Number(data.budget);
           if (data.categoryBudgets && typeof data.categoryBudgets === 'object') state.categoryBudgets = data.categoryBudgets;
           if (data.openingBalance !== undefined) state.openingBalance = Number(data.openingBalance) || 0;
@@ -3891,116 +4115,130 @@ create policy "own_wealth_all" on public.wealth_items
         }
       });
 
-      // Add Manual Modal
-      const updateInvPreview = () => {
-        const actionRow = document.getElementById('mInvActionRow');
-        const preview = document.getElementById('mInvPreview');
-        const invId = document.getElementById('mInvId').value;
-        if (!invId) {
+      // Add Manual Modal (unified Loan / Investment / Goal linking)
+      const findLinkedTarget = (val) => {
+        if (!val) return null;
+        const [kind, id] = val.split(':');
+        if (kind === 'goal') {
+          const g = (Array.isArray(state.savingsGoals) ? state.savingsGoals : []).find(x => x.id === id);
+          return g ? { kind: 'goal', item: g, balance: Number(g.saved) || 0 } : null;
+        }
+        const w = (Array.isArray(state.wealthItems) ? state.wealthItems : []).find(x => x.id === id);
+        return w ? { kind: w.kind, item: w, balance: Number(w.amount) || 0 } : null;
+      };
+
+      const updateWealthPreview = () => {
+        const actionRow = document.getElementById('mWealthActionRow');
+        const actionSel = document.getElementById('mWealthAction');
+        const preview = document.getElementById('mWealthPreview');
+        const target = findLinkedTarget(document.getElementById('mWealthLinkId').value);
+        if (!target) {
           actionRow.classList.add('hidden');
           preview.textContent = '';
           return;
         }
         actionRow.classList.remove('hidden');
-        const items = Array.isArray(state.wealthItems) ? state.wealthItems : [];
-        const inv = items.find(w => w.id === invId && w.kind === 'investment');
-        if (!inv) return;
-        const current = Number(inv.amount) || 0;
+        actionSel.classList.toggle('hidden', target.kind === 'loan');
         const amt = parseFloat(document.getElementById('mAmount').value) || 0;
-        const action = document.getElementById('mInvAction').value;
+        const action = target.kind === 'loan' ? 'subtract' : actionSel.value;
         const next = action === 'add'
-          ? Math.round((current + amt) * 100) / 100
-          : Math.max(0, Math.round((current - amt) * 100) / 100);
+          ? Math.round((target.balance + amt) * 100) / 100
+          : Math.max(0, Math.round((target.balance - amt) * 100) / 100);
         const sign = action === 'add' ? '+' : '−';
         preview.textContent = amt > 0
-          ? `${inv.name}: ${formatINR(current)} → ${formatINR(next)} (${sign}${formatINR(amt)})`
-          : `${inv.name}: Current ${formatINR(current)}`;
+          ? `${target.item.name}: ${formatINR(target.balance)} → ${formatINR(next)} (${sign}${formatINR(amt)})`
+          : `${target.item.name}: Current ${formatINR(target.balance)}`;
       };
 
       const refreshModalWealthLinks = () => {
         const isEditing = Boolean(document.getElementById('mEditId').value);
-        const loanWrap = document.getElementById('mLoanLinkWrap');
-        const loanSel = document.getElementById('mLoanId');
-        const invWrap = document.getElementById('mInvLinkWrap');
-        const invSel = document.getElementById('mInvId');
-
+        const wrap = document.getElementById('mWealthLinkWrap');
+        const sel = document.getElementById('mWealthLinkId');
         if (isEditing) {
-          loanSel.value = '';
-          loanWrap.classList.add('hidden');
-          invSel.value = '';
-          invWrap.classList.add('hidden');
-          updateInvPreview();
+          sel.value = '';
+          wrap.classList.add('hidden');
+          updateWealthPreview();
           return;
         }
 
         const items = Array.isArray(state.wealthItems) ? state.wealthItems : [];
-        const isDebit = document.getElementById('mType').value === 'debit';
-
         const loans = items.filter(w => w.kind === 'loan');
-        if (isDebit && loans.length > 0) {
-          loanSel.innerHTML = `<option value="">No — don't adjust any loan</option>` +
-            loans.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)} — ${formatINR(l.amount)} left</option>`).join('');
-          loanWrap.classList.remove('hidden');
-        } else {
-          loanSel.value = '';
-          loanWrap.classList.add('hidden');
+        const invs = items.filter(w => w.kind === 'investment');
+        const goals = Array.isArray(state.savingsGoals) ? state.savingsGoals : [];
+        if (loans.length === 0 && invs.length === 0 && goals.length === 0) {
+          sel.value = '';
+          wrap.classList.add('hidden');
+          updateWealthPreview();
+          return;
         }
 
-        const investments = items.filter(w => w.kind === 'investment');
-        if (investments.length > 0) {
-          const prevVal = invSel.value;
-          invSel.innerHTML = `<option value="">No — don't adjust any investment</option>` +
-            investments.map(inv => `<option value="${escapeHtml(inv.id)}">${escapeHtml(inv.name)} — ${formatINR(inv.amount)}</option>`).join('');
-          if (prevVal && investments.some(inv => inv.id === prevVal)) invSel.value = prevVal;
-          invWrap.classList.remove('hidden');
-        } else {
-          invSel.value = '';
-          invWrap.classList.add('hidden');
+        const prevVal = sel.value;
+        let html = `<option value="">None — don't adjust any balance</option>`;
+        if (loans.length > 0) {
+          html += `<optgroup label="Loans">` +
+            loans.map(l => `<option value="loan:${escapeHtml(l.id)}">Loan: ${escapeHtml(l.name)} (${formatINR(l.amount)} left)</option>`).join('') +
+            `</optgroup>`;
         }
-        updateInvPreview();
+        if (invs.length > 0) {
+          html += `<optgroup label="Investments">` +
+            invs.map(inv => `<option value="investment:${escapeHtml(inv.id)}">Inv: ${escapeHtml(inv.name)} (${formatINR(inv.amount)})</option>`).join('') +
+            `</optgroup>`;
+        }
+        if (goals.length > 0) {
+          html += `<optgroup label="Savings Goals">` +
+            goals.map(g => `<option value="goal:${escapeHtml(g.id)}">Goal: ${escapeHtml(g.name)} (${formatINR(g.saved)} / ${formatINR(g.target)})</option>`).join('') +
+            `</optgroup>`;
+        }
+        sel.innerHTML = html;
+        if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) sel.value = prevVal;
+        wrap.classList.remove('hidden');
+        updateWealthPreview();
       };
+
       document.getElementById('mType').addEventListener('change', () => {
         const isDebit = document.getElementById('mType').value === 'debit';
-        if (document.getElementById('mInvId').value) {
-          document.getElementById('mInvAction').value = isDebit ? 'add' : 'subtract';
+        const target = findLinkedTarget(document.getElementById('mWealthLinkId').value);
+        if (target && (target.kind === 'investment' || target.kind === 'goal')) {
+          document.getElementById('mWealthAction').value = isDebit ? 'add' : 'subtract';
         }
-        refreshModalWealthLinks();
+        updateWealthPreview();
       });
-      document.getElementById('mLoanId').addEventListener('change', e => {
-        if (e.target.value) {
-          document.getElementById('mInvId').value = '';
-          document.getElementById('mCat').value = 'Loan';
-          updateInvPreview();
+
+      document.getElementById('mWealthLinkId').addEventListener('change', e => {
+        const target = findLinkedTarget(e.target.value);
+        if (target) {
+          if (target.kind === 'loan') {
+            document.getElementById('mType').value = 'debit';
+            document.getElementById('mCat').value = 'Loan';
+            document.getElementById('mWealthAction').value = 'subtract';
+          } else if (target.kind === 'investment') {
+            document.getElementById('mType').value = 'credit';
+            document.getElementById('mCat').value = 'Investment';
+            document.getElementById('mWealthAction').value = 'subtract';
+          } else if (target.kind === 'goal') {
+            document.getElementById('mType').value = 'debit';
+            document.getElementById('mWealthAction').value = 'add';
+          }
         }
+        updateWealthPreview();
       });
-      document.getElementById('mInvId').addEventListener('change', e => {
-        if (e.target.value) {
-          document.getElementById('mLoanId').value = '';
-          document.getElementById('mCat').value = 'Investment';
-          document.getElementById('mType').value = 'credit';
-          document.getElementById('mInvAction').value = 'subtract';
-          refreshModalWealthLinks();
-        } else {
-          updateInvPreview();
-        }
-      });
-      document.getElementById('mInvAction').addEventListener('change', e => {
-        if (document.getElementById('mInvId').value) {
+
+      document.getElementById('mWealthAction').addEventListener('change', e => {
+        const target = findLinkedTarget(document.getElementById('mWealthLinkId').value);
+        if (target && target.kind !== 'loan') {
           document.getElementById('mType').value = e.target.value === 'add' ? 'debit' : 'credit';
-          refreshModalWealthLinks();
-        } else {
-          updateInvPreview();
         }
+        updateWealthPreview();
       });
-      document.getElementById('mAmount').addEventListener('input', updateInvPreview);
+      document.getElementById('mAmount').addEventListener('input', updateWealthPreview);
+
       const openAdd = () => {
         document.getElementById('manualTxForm').reset();
         document.getElementById('mEditId').value = '';
         document.getElementById('addModalTitle').textContent = 'Add Transaction';
         document.getElementById('btnSaveManualTx').textContent = 'Save Entry';
         document.getElementById('mDate').value = new Date().toISOString().slice(0, 10);
-        document.getElementById('mInvId').value = '';
-        document.getElementById('mLoanId').value = '';
+        document.getElementById('mWealthLinkId').value = '';
         refreshModalWealthLinks();
         document.getElementById('addModal').classList.remove('hidden');
       };
@@ -4070,31 +4308,33 @@ create policy "own_wealth_all" on public.wealth_items
           id: 'tx_' + Date.now(),
           date, description, amount, type, category, isTransfer, source: 'manual'
         };
-        const linkedLoanId = document.getElementById('mLoanId').value;
-        const linkedInvId = document.getElementById('mInvId').value;
-        const invAction = document.getElementById('mInvAction').value;
+        const target = findLinkedTarget(document.getElementById('mWealthLinkId').value);
+        const wealthAction = document.getElementById('mWealthAction').value;
         let wealthMsg = '';
-        if (type === 'debit' && linkedLoanId && Array.isArray(state.wealthItems)) {
-          const loan = state.wealthItems.find(w => w.id === linkedLoanId && w.kind === 'loan');
-          if (loan) {
-            loan.amount = Math.max(0, Math.round(((Number(loan.amount) || 0) - amount) * 100) / 100);
-            newEntry.linkedWealthId = loan.id;
+        if (target) {
+          if (target.kind === 'loan') {
+            target.item.amount = Math.max(0, Math.round((target.balance - amount) * 100) / 100);
+            newEntry.linkedWealthId = target.item.id;
             newEntry.linkedWealthDelta = -amount;
-            upsertWealthSupabase(loan);
-            wealthMsg = ` · Reduced "${loan.name}" by ${formatINR(amount)}`;
-          }
-        } else if (linkedInvId && Array.isArray(state.wealthItems)) {
-          const inv = state.wealthItems.find(w => w.id === linkedInvId && w.kind === 'investment');
-          if (inv) {
-            const current = Number(inv.amount) || 0;
-            const delta = invAction === 'add' ? amount : -amount;
-            inv.amount = Math.max(0, Math.round((current + delta) * 100) / 100);
-            newEntry.linkedWealthId = inv.id;
+            upsertWealthSupabase(target.item);
+            wealthMsg = ` · Reduced "${target.item.name}" by ${formatINR(amount)}`;
+          } else if (target.kind === 'investment') {
+            const delta = wealthAction === 'add' ? amount : -amount;
+            target.item.amount = Math.max(0, Math.round((target.balance + delta) * 100) / 100);
+            newEntry.linkedWealthId = target.item.id;
             newEntry.linkedWealthDelta = delta;
-            upsertWealthSupabase(inv);
-            wealthMsg = invAction === 'add'
-              ? ` · Added ${formatINR(amount)} to "${inv.name}"`
-              : ` · Debited ${formatINR(amount)} from "${inv.name}"`;
+            upsertWealthSupabase(target.item);
+            wealthMsg = wealthAction === 'add'
+              ? ` · Added ${formatINR(amount)} to "${target.item.name}"`
+              : ` · Debited ${formatINR(amount)} from "${target.item.name}"`;
+          } else if (target.kind === 'goal') {
+            const delta = wealthAction === 'add' ? amount : -amount;
+            target.item.saved = Math.max(0, Math.round((target.balance + delta) * 100) / 100);
+            newEntry.linkedWealthId = target.item.id;
+            newEntry.linkedWealthDelta = delta;
+            wealthMsg = wealthAction === 'add'
+              ? ` · Added ${formatINR(amount)} to "${target.item.name}"`
+              : ` · Withdrew ${formatINR(amount)} from "${target.item.name}"`;
           }
         }
         state.transactions.push(newEntry);
