@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     :root {
@@ -91,7 +92,7 @@
             <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload Statement
           </button>
           <button data-tab="gmail" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100">
-            <i data-lucide="mail" class="w-4 h-4"></i> Gmail Auto-Fetch
+            <i data-lucide="cloud" class="w-4 h-4"></i> Sync &amp; Gmail
           </button>
           <button data-tab="rules" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100">
             <i data-lucide="sparkles" class="w-4 h-4"></i> Auto-Rules
@@ -112,19 +113,6 @@
       </div>
     </div>
   </header>
-
-  <!-- Demo Banner -->
-  <div id="demoBanner" class="bg-amber-50 border-b border-amber-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900">
-      <div class="flex items-center gap-2">
-        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
-        <span>Preloaded with <strong>sample demo data</strong> in INR (₹) so charts and filters work immediately. Everything stays in your browser's local storage.</span>
-      </div>
-      <button id="btnClearDemo" class="shrink-0 self-start sm:self-auto px-2.5 py-1 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold transition">
-        Clear Data
-      </button>
-    </div>
-  </div>
 
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -285,6 +273,9 @@
           <p class="text-sm text-slate-500">Re-categorize entries, mark self-transfers, or filter by import source.</p>
         </div>
         <div class="flex items-center gap-2">
+          <button id="btnClearDemo" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-white text-rose-600 text-xs font-medium hover:bg-rose-50">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear All
+          </button>
           <button id="btnExportCsv2" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
           </button>
@@ -450,6 +441,89 @@
       <div>
         <h2 class="text-xl font-bold text-slate-900">Gmail Auto-Fetch Bridge</h2>
         <p class="text-sm text-slate-500">This browser preview cannot connect directly to your private Gmail account. Use the free Google Apps Script below to auto-fetch bank & UPI alerts into a Google Sheet, then sync the CSV here or paste any raw alert email to test parsing.</p>
+      </div>
+
+      <!-- Supabase Cloud Database Card (GitHub Pages Ready) -->
+      <div class="card p-5 space-y-4 border-indigo-200 bg-indigo-50/30">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="p-2 rounded-lg bg-indigo-600 text-white"><i data-lucide="database" class="w-4 h-4"></i></div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Supabase Cloud Database (Recommended for GitHub Pages)</h3>
+              <p class="text-xs text-slate-600">Free PostgreSQL storage (500 MB) with email login. Your data stays safe permanently across phone &amp; laptop—no keys are stored in your GitHub repo.</p>
+            </div>
+          </div>
+          <span id="sbStatusPill" class="self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700">Not Connected</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label for="sbUrlInput" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-600 mb-1">Supabase Project URL</label>
+            <input id="sbUrlInput" type="url" placeholder="https://xxxxxxxx.supabase.co" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="sbKeyInput" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-600 mb-1">Anon / Publishable Key</label>
+            <input id="sbKeyInput" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div id="sbAuthBox" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end pt-1">
+          <div>
+            <label for="sbEmailInput" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-600 mb-1">Account Email</label>
+            <input id="sbEmailInput" type="email" placeholder="you@gmail.com" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="sbPassInput" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-600 mb-1">Password</label>
+            <input id="sbPassInput" type="password" placeholder="Min 6 characters" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnSbSignIn" type="button" class="flex-1 px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Sign In</button>
+            <button id="btnSbSignUp" type="button" class="flex-1 px-3 py-2 rounded-lg border border-indigo-200 bg-white text-indigo-700 text-xs font-semibold hover:bg-indigo-50">Sign Up</button>
+          </div>
+        </div>
+
+        <div id="sbConnectedBar" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-indigo-100 rounded-xl p-3">
+          <div class="space-y-0.5">
+            <p class="text-xs font-semibold text-slate-900">Signed in as <span id="sbUserEmail" class="text-indigo-700"></span></p>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
+              <input id="sbAutoSyncCb" type="checkbox" checked class="accent-indigo-600" /> Auto-save new imports &amp; entries to Supabase
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnSbPull" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 inline-flex items-center gap-1">
+              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Pull
+            </button>
+            <button id="btnSbPush" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Push All
+            </button>
+            <button id="btnSbSignOut" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-medium hover:bg-slate-50">Sign Out</button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-white border border-slate-200 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-800">One-time Supabase SQL Setup (paste in SQL Editor → Run)</span>
+            <button id="btnCopySbSql" type="button" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">Copy SQL</button>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 rounded-lg p-2.5 text-[10px] leading-relaxed overflow-x-auto"><code id="sbSqlCode">create table if not exists public.transactions (
+  id text primary key,
+  user_id uuid not null default auth.uid(),
+  date text not null,
+  description text not null,
+  type text not null,
+  amount numeric not null,
+  category text default 'Other',
+  source text default 'statement',
+  is_transfer boolean default false,
+  fingerprint text not null,
+  created_at timestamptz default now(),
+  unique (user_id, fingerprint)
+);
+alter table public.transactions enable row level security;
+create policy "own_rows_all" on public.transactions
+  for all using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);</code></pre>
+        </div>
       </div>
 
       <!-- Google Sheets Permanent Cloud Storage Card -->
@@ -708,7 +782,7 @@
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-6 space-y-4">
       <h3 class="text-base font-bold text-slate-900">Clear all transactions?</h3>
-      <p class="text-xs text-slate-600">This removes all sample and imported entries from your browser storage so you can start fresh with your own bank statements and Gmail exports. Your custom auto-rules will be kept.</p>
+      <p class="text-xs text-slate-600">This removes all transactions from your browser storage. Your custom auto-rules and UPI handles will be kept.</p>
       <div class="flex justify-end gap-2">
         <button id="btnCancelClear" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
         <button id="btnConfirmClear" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700">Yes, Clear All</button>
@@ -816,31 +890,7 @@
       { id: 'r26', keyword: 'SLICE BILL', category: 'Transfer / CC Bill' }
     ];
 
-    const SAMPLE_TRANSACTIONS = [
-      { id: 's1', date: '2026-10-01', description: 'NEFT/SALARY/TECHCORP INDIA PVT LTD', amount: 85000, type: 'credit', category: 'Income / Salary', source: 'statement', isTransfer: false },
-      { id: 's2', date: '2026-10-03', description: 'UPI/RENT/LANDLORD SHARMA', amount: 18000, type: 'debit', category: 'Rent & Housing', source: 'statement', isTransfer: false },
-      { id: 's3', date: '2026-10-06', description: 'UPI/SWIGGY/DINNER ORDER', amount: 640, type: 'debit', category: 'Food & Dining', source: 'gmail', isTransfer: false },
-      { id: 's4', date: '2026-10-09', description: 'UPI/DMART/MONTHLY GROCERIES', amount: 4820, type: 'debit', category: 'Groceries', source: 'statement', isTransfer: false },
-      { id: 's5', date: '2026-10-14', description: 'CARD/HPCL PETROL PUMP', amount: 2400, type: 'debit', category: 'Transport & Fuel', source: 'gmail', isTransfer: false },
-      { id: 's6', date: '2026-10-18', description: 'UPI/AIRTEL FIBER BROADBAND', amount: 943, type: 'debit', category: 'Bills & Utilities', source: 'statement', isTransfer: false },
-      { id: 's7', date: '2026-10-22', description: 'CARD/AMAZON INDIA/HEADPHONES', amount: 3499, type: 'debit', category: 'Shopping', source: 'gmail', isTransfer: false },
-      { id: 's8', date: '2026-11-01', description: 'NEFT/SALARY/TECHCORP INDIA PVT LTD', amount: 85000, type: 'credit', category: 'Income / Salary', source: 'statement', isTransfer: false },
-      { id: 's9', date: '2026-11-03', description: 'UPI/RENT/LANDLORD SHARMA', amount: 18000, type: 'debit', category: 'Rent & Housing', source: 'statement', isTransfer: false },
-      { id: 's10', date: '2026-11-07', description: 'UPI/ZOMATO/WEEKEND LUNCH', amount: 1120, type: 'debit', category: 'Food & Dining', source: 'gmail', isTransfer: false },
-      { id: 's11', date: '2026-11-11', description: 'UPI/BLINKIT/FRESH PRODUCE', amount: 1680, type: 'debit', category: 'Groceries', source: 'gmail', isTransfer: false },
-      { id: 's12', date: '2026-11-15', description: 'CARD/UBER INDIA RIDES', amount: 890, type: 'debit', category: 'Transport & Fuel', source: 'gmail', isTransfer: false },
-      { id: 's13', date: '2026-11-19', description: 'UPI/CRED/CREDIT CARD BILL PAYMENT', amount: 12400, type: 'debit', category: 'Transfer / CC Bill', source: 'statement', isTransfer: false },
-      { id: 's14', date: '2026-11-24', description: 'CARD/NETFLIX SUBSCRIPTION', amount: 649, type: 'debit', category: 'Entertainment', source: 'gmail', isTransfer: false },
-      { id: 's15', date: '2026-12-01', description: 'NEFT/SALARY/TECHCORP INDIA PVT LTD', amount: 85000, type: 'credit', category: 'Income / Salary', source: 'statement', isTransfer: false },
-      { id: 's16', date: '2026-12-03', description: 'UPI/RENT/LANDLORD SHARMA', amount: 18000, type: 'debit', category: 'Rent & Housing', source: 'statement', isTransfer: false },
-      { id: 's17', date: '2026-12-05', description: 'UPI/SWIGGY/LUNCH ORDER', amount: 540, type: 'debit', category: 'Food & Dining', source: 'gmail', isTransfer: false },
-      { id: 's18', date: '2026-12-08', description: 'UPI/APOLLO PHARMACY', amount: 760, type: 'debit', category: 'Health & Medical', source: 'gmail', isTransfer: false },
-      { id: 's19', date: '2026-12-12', description: 'UPI/ZEPTO/GROCERY REFILL', amount: 2150, type: 'debit', category: 'Groceries', source: 'gmail', isTransfer: false },
-      { id: 's20', date: '2026-12-17', description: 'CARD/MYNTRA WINTER JACKET', amount: 3899, type: 'debit', category: 'Shopping', source: 'gmail', isTransfer: false },
-      { id: 's21', date: '2026-12-20', description: 'UPI/HPSEBL ELECTRICITY BILL', amount: 1420, type: 'debit', category: 'Bills & Utilities', source: 'statement', isTransfer: false },
-      { id: 's22', date: '2026-12-24', description: 'UPI/AMAZON REFUND/RETURN ITEM', amount: 1200, type: 'credit', category: 'Refund / Cashback', source: 'statement', isTransfer: false },
-      { id: 's23', date: '2026-12-27', description: 'UPI/UBER/AIRPORT DROP', amount: 1350, type: 'debit', category: 'Transport & Fuel', source: 'manual', isTransfer: false }
-    ];
+    const SAMPLE_TRANSACTIONS = [];
 
     const SAMPLE_EMAILS = {
       hdfc: 'Dear Customer, Rs. 1,249.00 has been spent on your HDFC Bank Credit Card ending 4821 at AMAZON INDIA on 2026-12-30. Available limit: Rs. 1,42,300.00.',
@@ -876,17 +926,21 @@
         // Ignore storage errors in sandboxed iframes
       }
       return {
-        transactions: SAMPLE_TRANSACTIONS.slice(),
+        transactions: [],
         rules: DEFAULT_RULES.slice(),
         budget: 45000,
         duplicatesSkipped: 0,
-        isDemo: true,
+        isDemo: false,
         sheetUrl: '',
         sheetToken: '',
         sheetAutoSync: true,
         lastSyncAt: '',
         openingBalance: 0,
-        balanceAsOfDate: '' 
+        balanceAsOfDate: '',
+        sbUrl: '',
+        sbKey: '',
+        sbAutoSync: true,
+        sbLastSync: '' 
       };
     }
 
@@ -1021,12 +1075,13 @@
     }
 
     function renderAll() {
-      document.getElementById('demoBanner').classList.toggle('hidden', !state.isDemo);
+      // Clean mode: no demo banner
       renderMonthFilter();
       renderDashboard();
       renderTransactions();
       renderRules();
       updateSheetSyncUI();
+      updateSupabaseUI();
       lucide.createIcons();
     }
 
@@ -2329,12 +2384,144 @@ function fetchBankAlertsToSheet() {
     }
 
     function maybeAutoPush(txList) {
+      if (sbUser && state.sbAutoSync !== false && txList.length > 0) {
+        sbPush(txList, true);
+      }
       if (state.sheetUrl && state.sheetUrl.startsWith('https://') && state.sheetAutoSync !== false && txList.length > 0) {
         pushToGoogleSheet(txList, true);
       }
     }
 
-    // ============== CSV EXPORT ==============
+    // ============== SUPABASE CLOUD SYNC ==============
+    let sbClient = null;
+    let sbUser = null;
+
+    function initSupabaseClient() {
+      const url = (document.getElementById('sbUrlInput').value || state.sbUrl || '').trim();
+      const key = (document.getElementById('sbKeyInput').value || state.sbKey || '').trim();
+      if (!url || !key || !url.startsWith('https://') || !window.supabase) return null;
+      if (!sbClient || state.sbUrl !== url || state.sbKey !== key) {
+        state.sbUrl = url;
+        state.sbKey = key;
+        saveState();
+        sbClient = window.supabase.createClient(url, key);
+      }
+      return sbClient;
+    }
+
+    function updateSupabaseUI() {
+      const urlEl = document.getElementById('sbUrlInput');
+      const keyEl = document.getElementById('sbKeyInput');
+      if (urlEl && !urlEl.value && state.sbUrl) urlEl.value = state.sbUrl;
+      if (keyEl && !keyEl.value && state.sbKey) keyEl.value = state.sbKey;
+      const autoCb = document.getElementById('sbAutoSyncCb');
+      if (autoCb) autoCb.checked = state.sbAutoSync !== false;
+
+      const pill = document.getElementById('sbStatusPill');
+      const authBox = document.getElementById('sbAuthBox');
+      const connBar = document.getElementById('sbConnectedBar');
+      const hdrLabel = document.getElementById('headerSyncLabel');
+      const hdrBtn = document.getElementById('btnHeaderSync');
+
+      if (sbUser) {
+        pill.textContent = 'Connected';
+        pill.className = 'self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-800';
+        authBox.classList.add('hidden');
+        connBar.classList.remove('hidden');
+        connBar.classList.add('flex');
+        document.getElementById('sbUserEmail').textContent = sbUser.email || 'Account';
+        hdrLabel.textContent = 'Supabase Synced';
+        hdrBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100';
+      } else {
+        pill.textContent = 'Not Connected';
+        pill.className = 'self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700';
+        authBox.classList.remove('hidden');
+        connBar.classList.add('hidden');
+        connBar.classList.remove('flex');
+      }
+    }
+
+    async function sbPull(silent = false) {
+      const client = initSupabaseClient();
+      if (!client || !sbUser) { if (!silent) showToast('Sign in to Supabase first.', 'warn'); return; }
+      try {
+        const { data, error } = await client.from('transactions').select('*').order('date', { ascending: false });
+        if (error) throw error;
+        const existing = getExistingFingerprints();
+        let added = 0;
+        (data || []).forEach(r => {
+          const tx = {
+            id: String(r.id),
+            date: String(r.date).slice(0, 10),
+            description: String(r.description || ''),
+            type: r.type === 'credit' ? 'credit' : 'debit',
+            amount: Number(r.amount) || 0,
+            category: r.category || 'Other',
+            source: r.source || 'statement',
+            isTransfer: Boolean(r.is_transfer)
+          };
+          const fp = fingerprint(tx);
+          if (!existing.has(fp)) {
+            state.transactions.push(tx);
+            existing.add(fp);
+            added++;
+          }
+        });
+        state.sbLastSync = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        renderAll();
+        if (!silent) showToast(`Pulled ${added} new entr${added === 1 ? 'y' : 'ies'} (${(data || []).length} total in Supabase).`);
+      } catch (err) {
+        if (!silent) showToast(`Supabase pull failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function sbPush(txList = null, silent = false) {
+      const client = initSupabaseClient();
+      if (!client || !sbUser) { if (!silent) showToast('Sign in to Supabase first.', 'warn'); return; }
+      const list = txList || state.transactions;
+      if (list.length === 0) { if (!silent) showToast('No transactions to push.', 'warn'); return; }
+      try {
+        const rows = list.map(t => ({
+          id: String(t.id),
+          user_id: sbUser.id,
+          date: t.date,
+          description: t.description,
+          type: t.type,
+          amount: Number(t.amount) || 0,
+          category: t.category || 'Other',
+          source: t.source || 'statement',
+          is_transfer: Boolean(t.isTransfer),
+          fingerprint: fingerprint(t)
+        }));
+        const chunkSize = 500;
+        for (let i = 0; i < rows.length; i += chunkSize) {
+          const chunk = rows.slice(i, i + chunkSize);
+          const { error } = await client.from('transactions').upsert(chunk, { onConflict: 'user_id,fingerprint', ignoreDuplicates: true });
+          if (error) throw error;
+        }
+        state.sbLastSync = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        if (!silent) showToast(`Saved ${rows.length} entr${rows.length === 1 ? 'y' : 'ies'} to Supabase!`);
+      } catch (err) {
+        if (!silent) showToast(`Supabase push failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function tryRestoreSupabaseSession() {
+      const client = initSupabaseClient();
+      if (!client) return;
+      try {
+        const { data } = await client.auth.getSession();
+        if (data && data.session && data.session.user) {
+          sbUser = data.session.user;
+          updateSupabaseUI();
+          sbPull(true);
+        }
+      } catch (e) { /* Ignore */ }
+    }
+
+    // ============== CSV EXPORT ============== 
     function exportCsv() {
       const header = ['Date', 'Description', 'Category', 'Type', 'Amount', 'Transfer', 'Source'];
       const rows = state.transactions
@@ -2421,6 +2608,56 @@ function fetchBankAlertsToSheet() {
 
       // Export buttons
       document.getElementById('btnHeaderSync').addEventListener('click', () => switchTab('gmail'));
+      document.getElementById('btnCopySbSql').addEventListener('click', () => copyText(document.getElementById('sbSqlCode').textContent));
+      document.getElementById('sbAutoSyncCb').addEventListener('change', e => {
+        state.sbAutoSync = e.target.checked;
+        saveState();
+      });
+      document.getElementById('btnSbSignUp').addEventListener('click', async () => {
+        const client = initSupabaseClient();
+        if (!client) return showToast('Enter valid Supabase Project URL & Anon Key first.', 'error');
+        const email = document.getElementById('sbEmailInput').value.trim();
+        const password = document.getElementById('sbPassInput').value;
+        if (!email || password.length < 6) return showToast('Enter email and a 6+ character password.', 'warn');
+        try {
+          const { data, error } = await client.auth.signUp({ email, password });
+          if (error) throw error;
+          if (data.session && data.session.user) {
+            sbUser = data.session.user;
+            updateSupabaseUI();
+            showToast('Account created & signed in!');
+          } else {
+            showToast('Account created! Check your email to confirm, then click Sign In.');
+          }
+        } catch (err) {
+          showToast(`Sign up failed: ${err.message}`, 'error');
+        }
+      });
+      document.getElementById('btnSbSignIn').addEventListener('click', async () => {
+        const client = initSupabaseClient();
+        if (!client) return showToast('Enter valid Supabase Project URL & Anon Key first.', 'error');
+        const email = document.getElementById('sbEmailInput').value.trim();
+        const password = document.getElementById('sbPassInput').value;
+        if (!email || !password) return showToast('Enter email and password.', 'warn');
+        try {
+          const { data, error } = await client.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          sbUser = data.user;
+          updateSupabaseUI();
+          showToast('Signed in to Supabase!');
+          sbPull(false);
+        } catch (err) {
+          showToast(`Sign in failed: ${err.message}`, 'error');
+        }
+      });
+      document.getElementById('btnSbSignOut').addEventListener('click', async () => {
+        if (sbClient) await sbClient.auth.signOut();
+        sbUser = null;
+        updateSupabaseUI();
+        showToast('Signed out of Supabase');
+      });
+      document.getElementById('btnSbPull').addEventListener('click', () => sbPull(false));
+      document.getElementById('btnSbPush').addEventListener('click', () => sbPush(null, false));
       document.getElementById('btnSheetPull').addEventListener('click', () => pullFromGoogleSheet(false));
       document.getElementById('btnSheetPush').addEventListener('click', () => pushToGoogleSheet(null, false));
       document.getElementById('btnSheetDisconnect').addEventListener('click', () => {
@@ -2485,7 +2722,7 @@ function fetchBankAlertsToSheet() {
         saveState();
         document.getElementById('confirmModal').classList.add('hidden');
         renderAll();
-        showToast('Data cleared — ready for your real statements');
+        showToast('All transactions cleared');
       });
 
       // Statement Dropzone
@@ -2694,6 +2931,7 @@ function fetchBankAlertsToSheet() {
       bindEvents();
       updateAppsScript();
       renderAll();
+      tryRestoreSupabaseSession();
     });
   </script>
 </body>
