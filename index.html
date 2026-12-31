@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RupeeFlow — Expense Tracker (Gmail Auto-Fetch & Statement Upload)</title>
+  <title>RupeeFlow — Expense Tracker</title>
+  <meta name="theme-color" content="#059669" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-family='Inter,Arial,sans-serif' font-size='36' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-family='Inter,Arial,sans-serif' font-size='36' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -57,6 +60,126 @@
     pre code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
+
+    /* ============== DARK MODE ============== */
+    html.dark, html.dark body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    html.dark header {
+      background-color: rgba(15, 23, 42, 0.92) !important;
+      border-color: #1e293b !important;
+    }
+    html.dark .card {
+      background-color: #0f172a;
+      border-color: #1e293b;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    html.dark .bg-white {
+      background-color: #0f172a !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70,
+    html.dark .bg-slate-50\/80 {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-100 {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-200 {
+      background-color: #334155 !important;
+    }
+    html.dark .bg-indigo-50\/30 {
+      background-color: rgba(79, 70, 229, 0.12) !important;
+    }
+    html.dark .bg-emerald-50\/30 {
+      background-color: rgba(16, 185, 129, 0.1) !important;
+    }
+    html.dark .border-slate-200,
+    html.dark .border-slate-100,
+    html.dark .border-slate-300 {
+      border-color: #273449 !important;
+    }
+    html.dark .border-indigo-200,
+    html.dark .border-indigo-100 {
+      border-color: rgba(99, 102, 241, 0.35) !important;
+    }
+    html.dark .border-emerald-200 {
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1e293b !important;
+    }
+    html.dark .text-slate-900,
+    html.dark .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    html.dark .text-slate-700,
+    html.dark .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    html.dark .text-emerald-700,
+    html.dark .text-emerald-800 {
+      color: #34d399 !important;
+    }
+    html.dark .text-indigo-700,
+    html.dark .text-indigo-800 {
+      color: #a5b4fc !important;
+    }
+    html.dark .tab-btn:not(.active):hover {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+    }
+    html.dark .tab-btn.active {
+      background-color: #10b981 !important;
+      color: #022c22 !important;
+    }
+    html.dark input:not([type="checkbox"]):not([type="radio"]),
+    html.dark select,
+    html.dark textarea {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748b !important;
+    }
+    html.dark tbody tr:hover {
+      background-color: rgba(30, 41, 59, 0.7) !important;
+    }
+    html.dark .dropzone.dragover {
+      background-color: rgba(37, 99, 235, 0.16) !important;
+      border-color: #60a5fa !important;
+    }
+    html.dark #openingBalanceInput,
+    html.dark #balanceAsOfInput {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    html.dark .table-scroll::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    html.dark .bg-rose-50 {
+      background-color: rgba(244, 63, 94, 0.15) !important;
+    }
+    html.dark .bg-emerald-50 {
+      background-color: rgba(16, 185, 129, 0.15) !important;
+    }
+    html.dark .bg-blue-50 {
+      background-color: rgba(59, 130, 246, 0.15) !important;
+    }
+    html.dark .bg-violet-50 {
+      background-color: rgba(139, 92, 246, 0.15) !important;
+    }
+    html.dark .bg-amber-50 {
+      background-color: rgba(245, 158, 11, 0.15) !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -66,15 +189,21 @@
       <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-              <i data-lucide="wallet" class="w-5 h-5"></i>
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <text x="12" y="18" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="800" text-anchor="middle" fill="#ffffff">₹</text>
+              </svg>
             </div>
             <div>
               <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">RupeeFlow</h1>
               <p class="text-[11px] text-slate-500 font-medium">Statement Upload + Supabase Sync</p>
             </div>
           </div>
-          <div class="flex md:hidden items-center gap-2">
+          <div class="flex md:hidden items-center gap-1.5">
+            <button id="btnThemeMobile" type="button" class="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50" title="Toggle dark mode" aria-label="Toggle dark mode">
+              <i data-lucide="moon" class="w-4 h-4 theme-icon-moon"></i>
+              <i data-lucide="sun" class="w-4 h-4 theme-icon-sun hidden"></i>
+            </button>
             <button id="btnAddMobile" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
             </button>
@@ -88,6 +217,9 @@
           <button data-tab="transactions" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100">
             <i data-lucide="list" class="w-4 h-4"></i> Transactions
           </button>
+          <button data-tab="wealth" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100">
+            <i data-lucide="pie-chart" class="w-4 h-4"></i> Wealth
+          </button>
           <button data-tab="upload" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100">
             <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload Statement
           </button>
@@ -100,6 +232,10 @@
         </nav>
 
         <div class="hidden md:flex items-center gap-2">
+          <button id="btnThemeDesktop" type="button" class="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50" title="Toggle dark mode" aria-label="Toggle dark mode">
+            <i data-lucide="moon" class="w-4 h-4 theme-icon-moon"></i>
+            <i data-lucide="sun" class="w-4 h-4 theme-icon-sun hidden"></i>
+          </button>
           <button id="btnHeaderSync" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-medium hover:bg-slate-50" title="Google Sheets Cloud Sync">
             <i data-lucide="cloud" class="w-3.5 h-3.5"></i> <span id="headerSyncLabel">Local Only</span>
           </button>
@@ -194,6 +330,46 @@
           </div>
           <p id="kpiCount" class="mt-3 text-2xl font-bold text-slate-900 tabular-nums">0</p>
           <p id="kpiSourceSplit" class="mt-1 text-xs text-slate-500">0 duplicates skipped</p>
+        </div>
+      </div>
+
+      <!-- Compact Net Worth / Investments / Loans Strip -->
+      <div class="card p-4 sm:p-5 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Net Worth</span>
+              <p id="nwTotal" class="mt-0.5 text-lg font-bold text-slate-900 tabular-nums">₹0</p>
+              <span class="text-[11px] text-slate-500">Cash + Investments − Loans</span>
+            </div>
+            <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="scale" class="w-4 h-4"></i></span>
+          </div>
+          <button type="button" id="btnJumpInvestments" class="text-left rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 p-3.5 flex items-center justify-between transition">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Investments</span>
+              <p id="nwInvestments" class="mt-0.5 text-lg font-bold text-emerald-700 tabular-nums">₹0</p>
+              <span id="nwInvCount" class="text-[11px] text-slate-500">0 items · Manage →</span>
+            </div>
+            <span class="p-2 rounded-lg bg-blue-50 text-blue-600"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+          </button>
+          <button type="button" id="btnJumpLoans" class="text-left rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 p-3.5 flex items-center justify-between transition">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Loans &amp; Debt</span>
+              <p id="nwLoans" class="mt-0.5 text-lg font-bold text-rose-600 tabular-nums">₹0</p>
+              <span id="nwLoanMeta" class="text-[11px] text-slate-500">₹0/mo EMI · Manage →</span>
+            </div>
+            <span class="p-2 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="credit-card" class="w-4 h-4"></i></span>
+          </button>
+        </div>
+        <div class="space-y-1">
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
+            <div id="nwAssetsBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+            <div id="nwDebtBar" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span id="nwAssetsLabel">Assets: ₹0</span>
+            <span id="nwDebtLabel">Debt: ₹0</span>
+          </div>
         </div>
       </div>
 
@@ -329,6 +505,107 @@
             </thead>
             <tbody id="allTxBody" class="divide-y divide-slate-100"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: WEALTH (INVESTMENTS & LOANS) -->
+    <section id="tab-wealth" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Wealth Snapshot</h2>
+          <p class="text-sm text-slate-500">Keep a simple monthly snapshot of your investments and loans—updates sync automatically to Supabase when signed in.</p>
+        </div>
+        <div class="rounded-xl bg-slate-900 text-white px-4 py-2 text-right">
+          <span class="text-[10px] uppercase tracking-wider text-slate-300 block">Total Net Worth</span>
+          <span id="wealthTabNetWorth" class="text-base font-bold tabular-nums">₹0</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Investments Card -->
+        <div class="card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Investments</h3>
+                <p class="text-xs text-slate-500">Mutual funds, stocks, FD/RD, PPF, EPF, gold</p>
+              </div>
+            </div>
+            <span id="invTotalBadge" class="text-sm font-bold text-emerald-700 tabular-nums">₹0</span>
+          </div>
+
+          <form id="addInvForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="invName" type="text" required placeholder="e.g. Nifty 50 SIP" class="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <select id="invCat" class="sm:col-span-3 px-2 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Mutual Fund">Mutual Fund</option>
+              <option value="Stocks">Stocks</option>
+              <option value="FD / RD">FD / RD</option>
+              <option value="PPF / EPF">PPF / EPF</option>
+              <option value="Gold">Gold</option>
+              <option value="Other">Other</option>
+            </select>
+            <input id="invAmount" type="number" step="0.01" min="0" required placeholder="Value (₹)" class="sm:col-span-3 px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="submit" class="sm:col-span-1 px-2 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 flex items-center justify-center" title="Add investment">+</button>
+          </form>
+
+          <div class="overflow-x-auto table-scroll">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th class="px-3 py-2 font-semibold">Asset</th>
+                  <th class="px-3 py-2 font-semibold">Type</th>
+                  <th class="px-3 py-2 font-semibold text-right">Current Value (₹)</th>
+                  <th class="px-2 py-2"></th>
+                </tr>
+              </thead>
+              <tbody id="invTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Loans & Debt Card -->
+        <div class="card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="p-2 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="credit-card" class="w-4 h-4"></i></span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Loans &amp; Debt</h3>
+                <p id="loanEmiSubtitle" class="text-xs text-slate-500">Total monthly EMI: ₹0</p>
+              </div>
+            </div>
+            <span id="loanTotalBadge" class="text-sm font-bold text-rose-600 tabular-nums">₹0</span>
+          </div>
+
+          <form id="addLoanForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="loanName" type="text" required placeholder="e.g. Home Loan / Slice Due" class="sm:col-span-4 px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <select id="loanCat" class="sm:col-span-2 px-1.5 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="Home Loan">Home</option>
+              <option value="Car Loan">Car</option>
+              <option value="Personal">Personal</option>
+              <option value="Education">Education</option>
+              <option value="Card / Slice">Card</option>
+              <option value="Other">Other</option>
+            </select>
+            <input id="loanAmount" type="number" step="0.01" min="0" required placeholder="Balance (₹)" class="sm:col-span-3 px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <input id="loanEmi" type="number" step="0.01" min="0" placeholder="EMI (₹)" class="sm:col-span-2 px-2 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <button type="submit" class="sm:col-span-1 px-2 py-2 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 flex items-center justify-center" title="Add loan">+</button>
+          </form>
+
+          <div class="overflow-x-auto table-scroll">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th class="px-3 py-2 font-semibold">Loan / Due</th>
+                  <th class="px-3 py-2 font-semibold text-right">Outstanding (₹)</th>
+                  <th class="px-3 py-2 font-semibold text-right">EMI / mo (₹)</th>
+                  <th class="px-2 py-2"></th>
+                </tr>
+              </thead>
+              <tbody id="loanTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -520,6 +797,21 @@
 );
 alter table public.transactions enable row level security;
 create policy "own_rows_all" on public.transactions
+  for all using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+create table if not exists public.wealth_items (
+  id text primary key,
+  user_id uuid not null default auth.uid(),
+  kind text not null,
+  name text not null,
+  category text default 'Other',
+  amount numeric default 0,
+  emi numeric default 0,
+  updated_at timestamptz default now()
+);
+alter table public.wealth_items enable row level security;
+create policy "own_wealth_all" on public.wealth_items
   for all using (auth.uid() = user_id)
   with check (auth.uid() = user_id);</code></pre>
         </div>
@@ -787,6 +1079,7 @@ create policy "own_rows_all" on public.transactions
       return {
         transactions: [],
         rules: DEFAULT_RULES.slice(),
+        wealthItems: [],
         budget: 45000,
         duplicatesSkipped: 0,
         isDemo: false,
@@ -939,6 +1232,7 @@ create policy "own_rows_all" on public.transactions
       renderDashboard();
       renderTransactions();
       renderRules();
+      renderWealth();
       updateSupabaseUI();
       lucide.createIcons();
     }
@@ -992,6 +1286,32 @@ create policy "own_rows_all" on public.transactions
       const sinceTxt = asOf ? ` since ${formatDateShort(asOf)}` : ' across all entries';
       const openTxt = openEntry ? ` · Opening inflow: ${formatINR(openEntry.amount)}` : '';
       document.getElementById('balanceBreakdown').textContent = `${formatINR(balCredits)} total inflow − ${formatINR(balDebits)} total outflow${sinceTxt}${openTxt}`;
+
+      // Net Worth summary strip (Bank Balance + Investments - Loans)
+      const wItems = Array.isArray(state.wealthItems) ? state.wealthItems : [];
+      const invItems = wItems.filter(w => w.kind === 'investment');
+      const loanItems = wItems.filter(w => w.kind === 'loan');
+      const invTotal = invItems.reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
+      const loanTotal = loanItems.reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
+      const emiTotal = loanItems.reduce((sum, w) => sum + (Number(w.emi) || 0), 0);
+      const totalAssets = Math.max(0, currentBal) + invTotal;
+      const netWorth = currentBal + invTotal - loanTotal;
+
+      const nwEl = document.getElementById('nwTotal');
+      nwEl.textContent = (netWorth < 0 ? '-' : '') + formatINR(Math.abs(netWorth));
+      nwEl.className = `mt-0.5 text-lg font-bold tabular-nums ${netWorth < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+      document.getElementById('nwInvestments').textContent = formatINR(invTotal);
+      document.getElementById('nwInvCount').textContent = `${invItems.length} item${invItems.length === 1 ? '' : 's'} · Manage →`;
+      document.getElementById('nwLoans').textContent = formatINR(loanTotal);
+      document.getElementById('nwLoanMeta').textContent = `${formatINR(emiTotal)}/mo EMI · Manage →`;
+
+      const barTotal = totalAssets + loanTotal;
+      const assetPct = barTotal > 0 ? Math.round((totalAssets / barTotal) * 100) : 100;
+      const debtPct = barTotal > 0 ? 100 - assetPct : 0;
+      document.getElementById('nwAssetsBar').style.width = `${assetPct}%`;
+      document.getElementById('nwDebtBar').style.width = `${debtPct}%`;
+      document.getElementById('nwAssetsLabel').textContent = `Assets: ${formatINR(totalAssets)} (${assetPct}%)`;
+      document.getElementById('nwDebtLabel').textContent = `Debt: ${formatINR(loanTotal)} (${debtPct}%)`;
 
       // Budget bar (scales against selected period: if All Months, use latest month)
       document.getElementById('budgetInput').value = state.budget;
@@ -1056,12 +1376,12 @@ create policy "own_rows_all" on public.transactions
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'top', align: 'end', labels: { boxWidth: 10, font: { size: 11 } } },
+            legend: { position: 'top', align: 'end', labels: { color: document.documentElement.classList.contains('dark') ? '#cbd5e1' : '#334155', boxWidth: 10, font: { size: 11 } } },
             tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatINR(ctx.raw)}` } }
           },
           scales: {
-            y: { beginAtZero: true, ticks: { callback: v => '₹' + (v >= 1000 ? (v / 1000) + 'k' : v), font: { size: 11 } }, grid: { color: '#f1f5f9' } },
-            x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+            y: { beginAtZero: true, ticks: { color: document.documentElement.classList.contains('dark') ? '#94a3b8' : '#64748b', callback: v => '₹' + (v >= 1000 ? (v / 1000) + 'k' : v), font: { size: 11 } }, grid: { color: document.documentElement.classList.contains('dark') ? '#1e293b' : '#f1f5f9' } },
+            x: { grid: { display: false }, ticks: { color: document.documentElement.classList.contains('dark') ? '#94a3b8' : '#64748b', font: { size: 11 } } }
           }
         }
       });
@@ -1082,14 +1402,14 @@ create policy "own_rows_all" on public.transactions
         type: 'doughnut',
         data: {
           labels: dLabels,
-          datasets: [{ data: dVals, backgroundColor: dCols, borderWidth: 2, borderColor: '#ffffff' }]
+          datasets: [{ data: dVals, backgroundColor: dCols, borderWidth: 2, borderColor: document.documentElement.classList.contains('dark') ? '#0f172a' : '#ffffff' }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           cutout: '62%',
           plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 9, padding: 10, font: { size: 11 } } },
+            legend: { position: 'bottom', labels: { color: document.documentElement.classList.contains('dark') ? '#cbd5e1' : '#334155', boxWidth: 9, padding: 10, font: { size: 11 } } },
             tooltip: {
               callbacks: {
                 label: ctx => catEntries.length ? `${ctx.label}: ${formatINR(ctx.raw)}` : 'No expense data'
@@ -1207,6 +1527,124 @@ create policy "own_rows_all" on public.transactions
         });
       });
       lucide.createIcons();
+    }
+
+    function upsertWealthSupabase(item) {
+      if (!sbUser || !sbClient || state.sbAutoSync === false) return;
+      sbClient.from('wealth_items').upsert({
+        id: String(item.id),
+        user_id: sbUser.id,
+        kind: item.kind,
+        name: item.name,
+        category: item.category || 'Other',
+        amount: Number(item.amount) || 0,
+        emi: Number(item.emi) || 0
+      }, { onConflict: 'id' }).then(({ error }) => {
+        if (error) showToast(`Wealth sync skipped: run latest SQL in Supabase`, 'warn');
+      });
+    }
+
+    function deleteWealthSupabase(id) {
+      if (!sbUser || !sbClient || state.sbAutoSync === false) return;
+      sbClient.from('wealth_items').delete().eq('id', String(id)).eq('user_id', sbUser.id).then(() => {});
+    }
+
+    function renderWealth() {
+      if (!Array.isArray(state.wealthItems)) state.wealthItems = [];
+      const invs = state.wealthItems.filter(w => w.kind === 'investment');
+      const loans = state.wealthItems.filter(w => w.kind === 'loan');
+      const invSum = invs.reduce((s, w) => s + (Number(w.amount) || 0), 0);
+      const loanSum = loans.reduce((s, w) => s + (Number(w.amount) || 0), 0);
+      const emiSum = loans.reduce((s, w) => s + (Number(w.emi) || 0), 0);
+
+      const balTx = state.balanceAsOfDate ? state.transactions.filter(t => t.date >= state.balanceAsOfDate) : state.transactions;
+      const curBal = balTx.filter(t => t.type === 'credit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0) -
+                     balTx.filter(t => t.type === 'debit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0);
+      const nw = curBal + invSum - loanSum;
+
+      document.getElementById('invTotalBadge').textContent = formatINR(invSum);
+      document.getElementById('loanTotalBadge').textContent = formatINR(loanSum);
+      document.getElementById('loanEmiSubtitle').textContent = `Total monthly EMI: ${formatINR(emiSum)}`;
+      document.getElementById('wealthTabNetWorth').textContent = (nw < 0 ? '-' : '') + formatINR(Math.abs(nw));
+
+      const invBody = document.getElementById('invTableBody');
+      if (invs.length === 0) {
+        invBody.innerHTML = '<tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">No investments added yet.</td></tr>';
+      } else {
+        invBody.innerHTML = invs.map(w => `
+          <tr>
+            <td class="px-3 py-2 font-medium text-slate-900">${escapeHtml(w.name)}</td>
+            <td class="px-3 py-2 text-slate-500">${escapeHtml(w.category)}</td>
+            <td class="px-3 py-2 text-right">
+              <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-amt-input w-28 text-right px-2 py-1 rounded border border-slate-200 text-xs tabular-nums" value="${Number(w.amount) || 0}" />
+            </td>
+            <td class="px-2 py-2 text-right">
+              <button type="button" data-id="${escapeHtml(w.id)}" class="wealth-del-btn p-1 text-slate-400 hover:text-rose-600" title="Remove">×</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const loanBody = document.getElementById('loanTableBody');
+      if (loans.length === 0) {
+        loanBody.innerHTML = '<tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">No loans or dues added yet.</td></tr>';
+      } else {
+        loanBody.innerHTML = loans.map(w => `
+          <tr>
+            <td class="px-3 py-2">
+              <div class="font-medium text-slate-900">${escapeHtml(w.name)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(w.category)}</div>
+            </td>
+            <td class="px-3 py-2 text-right">
+              <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-amt-input w-24 text-right px-2 py-1 rounded border border-slate-200 text-xs tabular-nums" value="${Number(w.amount) || 0}" />
+            </td>
+            <td class="px-3 py-2 text-right">
+              <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-emi-input w-20 text-right px-2 py-1 rounded border border-slate-200 text-xs tabular-nums" value="${Number(w.emi) || 0}" />
+            </td>
+            <td class="px-2 py-2 text-right">
+              <button type="button" data-id="${escapeHtml(w.id)}" class="wealth-del-btn p-1 text-slate-400 hover:text-rose-600" title="Remove">×</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      document.querySelectorAll('.wealth-amt-input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const item = state.wealthItems.find(x => x.id === e.target.dataset.id);
+          if (item) {
+            item.amount = Math.max(0, parseFloat(e.target.value) || 0);
+            saveState();
+            upsertWealthSupabase(item);
+            renderDashboard();
+            renderWealth();
+            showToast('Updated value');
+          }
+        });
+      });
+      document.querySelectorAll('.wealth-emi-input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const item = state.wealthItems.find(x => x.id === e.target.dataset.id);
+          if (item) {
+            item.emi = Math.max(0, parseFloat(e.target.value) || 0);
+            saveState();
+            upsertWealthSupabase(item);
+            renderDashboard();
+            renderWealth();
+            showToast('Updated EMI');
+          }
+        });
+      });
+      document.querySelectorAll('.wealth-del-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const id = e.currentTarget.dataset.id;
+          state.wealthItems = state.wealthItems.filter(x => x.id !== id);
+          saveState();
+          deleteWealthSupabase(id);
+          renderDashboard();
+          renderWealth();
+          showToast('Item removed');
+        });
+      });
     }
 
     function renderUpiChips() {
@@ -2044,6 +2482,15 @@ create policy "own_rows_all" on public.transactions
             added++;
           }
         });
+        try {
+          const { data: wData, error: wErr } = await client.from('wealth_items').select('*');
+          if (!wErr && Array.isArray(wData)) {
+            state.wealthItems = wData.map(w => ({
+              id: String(w.id), kind: w.kind, name: String(w.name), category: String(w.category || 'Other'),
+              amount: Number(w.amount) || 0, emi: Number(w.emi) || 0
+            }));
+          }
+        } catch (we) { /* Table may not exist yet */ }
         state.sbLastSync = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
         saveState();
         renderAll();
@@ -2079,6 +2526,13 @@ create policy "own_rows_all" on public.transactions
         }
         state.sbLastSync = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
         saveState();
+        if (Array.isArray(state.wealthItems) && state.wealthItems.length > 0) {
+          const wRows = state.wealthItems.map(w => ({
+            id: String(w.id), user_id: sbUser.id, kind: w.kind, name: w.name,
+            category: w.category || 'Other', amount: Number(w.amount) || 0, emi: Number(w.emi) || 0
+          }));
+          await client.from('wealth_items').upsert(wRows, { onConflict: 'id' });
+        }
         if (!silent) showToast(`Saved ${rows.length} entr${rows.length === 1 ? 'y' : 'ies'} to Supabase!`);
       } catch (err) {
         if (!silent) showToast(`Supabase push failed: ${err.message}`, 'error');
@@ -2152,6 +2606,41 @@ create policy "own_rows_all" on public.transactions
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
       document.getElementById('btnViewAllTx').addEventListener('click', () => switchTab('transactions'));
+      document.getElementById('btnJumpInvestments').addEventListener('click', () => switchTab('wealth'));
+      document.getElementById('btnJumpLoans').addEventListener('click', () => switchTab('wealth'));
+      document.getElementById('addInvForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('invName').value.trim();
+        const category = document.getElementById('invCat').value;
+        const amount = Math.max(0, parseFloat(document.getElementById('invAmount').value) || 0);
+        if (!name) return;
+        const item = { id: 'inv_' + Date.now(), kind: 'investment', name, category, amount, emi: 0 };
+        if (!Array.isArray(state.wealthItems)) state.wealthItems = [];
+        state.wealthItems.push(item);
+        saveState();
+        upsertWealthSupabase(item);
+        e.target.reset();
+        renderDashboard();
+        renderWealth();
+        showToast(`Added investment: ${name}`);
+      });
+      document.getElementById('addLoanForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('loanName').value.trim();
+        const category = document.getElementById('loanCat').value;
+        const amount = Math.max(0, parseFloat(document.getElementById('loanAmount').value) || 0);
+        const emi = Math.max(0, parseFloat(document.getElementById('loanEmi').value) || 0);
+        if (!name) return;
+        const item = { id: 'loan_' + Date.now(), kind: 'loan', name, category, amount, emi };
+        if (!Array.isArray(state.wealthItems)) state.wealthItems = [];
+        state.wealthItems.push(item);
+        saveState();
+        upsertWealthSupabase(item);
+        e.target.reset();
+        renderDashboard();
+        renderWealth();
+        showToast(`Added loan: ${name}`);
+      });
 
       // Dashboard controls
       document.getElementById('dashMonthFilter').addEventListener('change', renderDashboard);
@@ -2493,7 +2982,26 @@ create policy "own_rows_all" on public.transactions
     }
 
     // ============== INIT ==============
+    const THEME_KEY = 'rupeeflow_theme';
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', Boolean(dark));
+      document.querySelectorAll('.theme-icon-moon').forEach(el => el.classList.toggle('hidden', Boolean(dark)));
+      document.querySelectorAll('.theme-icon-sun').forEach(el => el.classList.toggle('hidden', !dark));
+      try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const next = !document.documentElement.classList.contains('dark');
+      applyTheme(next);
+      renderDashboard();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+      if (savedTheme === 'dark') applyTheme(true);
+      document.getElementById('btnThemeDesktop').addEventListener('click', toggleTheme);
+      document.getElementById('btnThemeMobile').addEventListener('click', toggleTheme);
       populateSelects();
       bindEvents();
       renderAll();
