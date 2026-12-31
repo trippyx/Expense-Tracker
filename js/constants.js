@@ -75,7 +75,7 @@ const SAMPLE_EMAILS = {
 };
 
 // ============== STATE MANAGEMENT ==============
-let state = loadState();
+let state = null;
 let cashflowChartInst = null;
 let categoryChartInst = null;
 let pendingRawRows = [];

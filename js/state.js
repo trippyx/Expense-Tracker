@@ -32,6 +32,8 @@ function loadState() {
   };
 }
 
+state = loadState();
+
 let appStateSyncTimer = null;
 
 function buildAppStateBundle() {
