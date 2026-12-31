@@ -82,8 +82,28 @@ function renderDashboardRecurring() {
     return;
   }
   card.classList.remove('hidden');
-  const pendingTotal = pending.filter(r => r.type !== 'credit').reduce((s, r) => s + (Number(r.amount) || 0), 0);
-  document.getElementById('dashRecurringSub').textContent = `${pending.length} pending · ${formatINR(pendingTotal)}`;
+  const wItems = Array.isArray(state.wealthItems) ? state.wealthItems : [];
+  let invTotal = 0;
+  let loanTotal = 0;
+  let billTotal = 0;
+  pending.filter(r => r.type !== 'credit').forEach(r => {
+    const amt = Number(r.amount) || 0;
+    const linked = r.linkedWealthId ? wItems.find(w => w.id === r.linkedWealthId) : null;
+    if ((linked && linked.kind === 'investment') || r.category === 'Investment') {
+      invTotal += amt;
+    } else if ((linked && linked.kind === 'loan') || r.category === 'Loan') {
+      loanTotal += amt;
+    } else {
+      billTotal += amt;
+    }
+  });
+  const pendingTotal = invTotal + loanTotal + billTotal;
+  const subParts = [`${pending.length} pending`];
+  if (invTotal > 0) subParts.push(`Inv ${formatINR(invTotal)}`);
+  if (loanTotal > 0) subParts.push(`Loans ${formatINR(loanTotal)}`);
+  if (billTotal > 0) subParts.push(`Bills ${formatINR(billTotal)}`);
+  subParts.push(`Total ${formatINR(pendingTotal)}`);
+  document.getElementById('dashRecurringSub').textContent = subParts.join(' · ');
   const todayDay = new Date().getDate();
   listEl.innerHTML = pending.slice(0, 6).map(r => {
     const dueDay = Number(r.day) || 1;
