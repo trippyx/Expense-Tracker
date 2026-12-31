@@ -71,7 +71,7 @@
             </div>
             <div>
               <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">RupeeFlow</h1>
-              <p class="text-[11px] text-slate-500 font-medium">Gmail Auto-Fetch + Statement Upload</p>
+              <p class="text-[11px] text-slate-500 font-medium">Statement Upload + Supabase Sync</p>
             </div>
           </div>
           <div class="flex md:hidden items-center gap-2">
@@ -92,7 +92,7 @@
             <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload Statement
           </button>
           <button data-tab="gmail" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100">
-            <i data-lucide="cloud" class="w-4 h-4"></i> Sync &amp; Gmail
+            <i data-lucide="database" class="w-4 h-4"></i> Supabase Sync
           </button>
           <button data-tab="rules" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100">
             <i data-lucide="sparkles" class="w-4 h-4"></i> Auto-Rules
@@ -122,13 +122,39 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold text-slate-900">Financial Overview</h2>
-          <p class="text-sm text-slate-500">Unified view of statement uploads, Gmail alert syncs, and manual entries.</p>
+          <p class="text-sm text-slate-500">Unified view of statement uploads, manual entries, and Supabase cloud sync.</p>
         </div>
         <div class="flex items-center gap-2">
           <label for="dashMonthFilter" class="text-xs font-medium text-slate-600">Period:</label>
           <select id="dashMonthFilter" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="all">All Months</option>
           </select>
+        </div>
+      </div>
+
+      <!-- Current Account Balance Card -->
+      <div class="card p-5 border-slate-800 bg-gradient-to-r from-slate-900 to-slate-800 text-white">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="p-1.5 rounded-lg bg-white/10 text-emerald-300"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Current Account Balance</span>
+            </div>
+            <p id="kpiCurrentBalance" class="mt-2 text-3xl font-bold tracking-tight tabular-nums text-white">₹0</p>
+            <p id="balanceBreakdown" class="mt-1 text-xs text-slate-300">Enter your opening balance and click Submit to record it as an inflow.</p>
+          </div>
+          <form id="openingBalanceForm" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5 bg-white/10 rounded-xl p-3.5 border border-white/10">
+            <div>
+              <label for="openingBalanceInput" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-300 mb-1">Opening / Current Balance (₹)</label>
+              <input id="openingBalanceInput" type="number" step="0.01" placeholder="e.g. 50000" class="w-full sm:w-36 px-3 py-1.5 rounded-lg bg-white text-slate-900 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            </div>
+            <div>
+              <label for="balanceAsOfInput" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-300 mb-1">As of Date (Optional)</label>
+              <input id="balanceAsOfInput" type="date" class="w-full sm:w-36 px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            </div>
+            <button id="btnSubmitOpeningBalance" type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition whitespace-nowrap">Submit</button>
+            <button id="btnClearBalanceDate" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium transition whitespace-nowrap" title="Clear date filter">Reset Date</button>
+          </form>
         </div>
       </div>
 
@@ -168,31 +194,6 @@
           </div>
           <p id="kpiCount" class="mt-3 text-2xl font-bold text-slate-900 tabular-nums">0</p>
           <p id="kpiSourceSplit" class="mt-1 text-xs text-slate-500">0 duplicates skipped</p>
-        </div>
-      </div>
-
-      <!-- Current Account Balance Card -->
-      <div class="card p-5 border-blue-200 bg-gradient-to-r from-slate-900 to-slate-800 text-white">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="p-1.5 rounded-lg bg-white/10 text-emerald-300"><i data-lucide="landmark" class="w-4 h-4"></i></span>
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Current Account Balance</span>
-            </div>
-            <p id="kpiCurrentBalance" class="mt-2 text-3xl font-bold tracking-tight tabular-nums text-white">₹0</p>
-            <p id="balanceBreakdown" class="mt-1 text-xs text-slate-300">Set your opening balance on the right to track live balance across transactions.</p>
-          </div>
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 bg-white/10 rounded-xl p-3.5 border border-white/10">
-            <div>
-              <label for="openingBalanceInput" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-300 mb-1">Custom / Opening Balance (₹)</label>
-              <input id="openingBalanceInput" type="number" step="0.01" placeholder="e.g. 50000" class="w-full sm:w-36 px-3 py-1.5 rounded-lg bg-white text-slate-900 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-            </div>
-            <div>
-              <label for="balanceAsOfInput" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-300 mb-1">As of Date (Optional)</label>
-              <input id="balanceAsOfInput" type="date" class="w-full sm:w-40 px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-            </div>
-            <button id="btnClearBalanceDate" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium transition" title="Clear date filter">Reset Date</button>
-          </div>
         </div>
       </div>
 
@@ -297,7 +298,6 @@
         <select id="txSourceFilter" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
           <option value="all">All Sources</option>
           <option value="statement">Bank Statement</option>
-          <option value="gmail">Gmail Alert</option>
           <option value="manual">Manual</option>
         </select>
         <select id="txTypeFilter" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -400,7 +400,6 @@
           <div class="flex items-center gap-2">
             <select id="importSourceTag" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium">
               <option value="statement">Tag as: Bank Statement</option>
-              <option value="gmail">Tag as: Gmail Sheet CSV</option>
             </select>
             <button id="btnConfirmImport" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50">
               Import New Entries
@@ -439,8 +438,8 @@
     <!-- TAB 4: GMAIL AUTO-FETCH -->
     <section id="tab-gmail" class="hidden space-y-6">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">Gmail Auto-Fetch Bridge</h2>
-        <p class="text-sm text-slate-500">This browser preview cannot connect directly to your private Gmail account. Use the free Google Apps Script below to auto-fetch bank & UPI alerts into a Google Sheet, then sync the CSV here or paste any raw alert email to test parsing.</p>
+        <h2 class="text-xl font-bold text-slate-900">Supabase Cloud Sync</h2>
+        <p class="text-sm text-slate-500">Connect your free Supabase PostgreSQL database so all uploaded statements, manual entries, and your opening balance stay saved permanently across devices.</p>
       </div>
 
       <!-- Supabase Cloud Database Card (GitHub Pages Ready) -->
@@ -526,148 +525,6 @@ create policy "own_rows_all" on public.transactions
         </div>
       </div>
 
-      <!-- Google Sheets Permanent Cloud Storage Card -->
-      <div class="card p-5 space-y-4 border-emerald-200 bg-emerald-50/30">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <div class="p-2 rounded-lg bg-emerald-600 text-white"><i data-lucide="sheet" class="w-4 h-4"></i></div>
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Google Sheets Cloud Database (Permanent Sync)</h3>
-              <p class="text-xs text-slate-600">Connect your deployed Apps Script Web App URL so every upload, manual entry, and Gmail alert stays safely in Google Drive forever.</p>
-            </div>
-          </div>
-          <span id="sheetStatusPill" class="self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700">Not Connected</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="md:col-span-2">
-            <label for="sheetUrlInput" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-600 mb-1">Apps Script Web App URL</label>
-            <input id="sheetUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div>
-            <label for="sheetTokenInput" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-600 mb-1">Optional Secret Token</label>
-            <input id="sheetTokenInput" type="password" placeholder="Leave blank if none" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-            <input id="sheetAutoSyncCb" type="checkbox" checked class="accent-emerald-600" /> Auto-push new imports &amp; entries to Google Sheet
-          </label>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btnSheetPull" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 inline-flex items-center gap-1.5">
-              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Save &amp; Pull from Sheet
-            </button>
-            <button id="btnSheetPush" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1.5">
-              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Push All to Sheet
-            </button>
-            <button id="btnSheetDisconnect" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-medium hover:bg-slate-50">
-              Disconnect
-            </button>
-          </div>
-        </div>
-        <p id="sheetLastSyncMsg" class="text-[11px] text-slate-500">Tip: Deploy the script on the right as a Web App (Execute as: Me, Who has access: Anyone) and paste the generated /exec URL above.</p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Live Email Alert Tester -->
-        <div class="card p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="p-2 rounded-lg bg-blue-50 text-blue-600"><i data-lucide="zap" class="w-4 h-4"></i></div>
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Live Bank / UPI Alert Email Parser</h3>
-                <p class="text-xs text-slate-500">Paste any alert email body to extract details & add instantly.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-1.5">
-            <button data-sample-email="hdfc" class="sample-email-btn px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700">HDFC Card</button>
-            <button data-sample-email="upi" class="sample-email-btn px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700">ICICI UPI</button>
-            <button data-sample-email="sbi" class="sample-email-btn px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700">SBI Credit</button>
-            <button data-sample-email="slice" class="sample-email-btn px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700">Slice UPI/Card</button>
-          </div>
-
-          <textarea id="emailAlertInput" rows="5" placeholder="Example: Rs. 1,249.00 has been debited from your HDFC Bank Credit Card ending 4821 at AMAZON INDIA on 2026-12-30." class="w-full p-3 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-
-          <div class="flex items-center gap-2">
-            <button id="btnParseEmailAlert" class="flex-1 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center justify-center gap-1.5">
-              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Extract Details
-            </button>
-          </div>
-
-          <div id="emailParsedCard" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-emerald-800">Extracted Transaction</span>
-              <span id="epTypeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-100 text-rose-700">Debit</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 text-xs">
-              <div><span class="text-slate-500 block">Amount</span><span id="epAmount" class="font-bold text-slate-900 text-sm tabular-nums">—</span></div>
-              <div><span class="text-slate-500 block">Date</span><span id="epDate" class="font-semibold text-slate-900">—</span></div>
-              <div><span class="text-slate-500 block">Merchant / Narration</span><span id="epMerchant" class="font-semibold text-slate-900">—</span></div>
-              <div><span class="text-slate-500 block">Auto-Category</span><span id="epCategory" class="font-semibold text-emerald-700">—</span></div>
-            </div>
-            <button id="btnAddParsedEmail" class="w-full px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
-              Add to Tracker (Tag: Gmail Alert)
-            </button>
-          </div>
-        </div>
-
-        <!-- Google Apps Script Generator -->
-        <div class="card p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <div class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="code-2" class="w-4 h-4"></i></div>
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Turnkey Gmail → Sheet Script</h3>
-                <p class="text-xs text-slate-500">Runs free inside your own Google account every hour.</p>
-              </div>
-            </div>
-            <button id="btnCopyScript" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Script
-            </button>
-          </div>
-
-          <div class="space-y-2">
-            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Select Banks / Senders to Watch</label>
-            <div class="flex flex-wrap gap-2" id="bankToggleGroup">
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 text-xs cursor-pointer bg-slate-50">
-                <input type="checkbox" value="hdfcbank" checked class="bank-cb accent-emerald-600" /> HDFC
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 text-xs cursor-pointer bg-slate-50">
-                <input type="checkbox" value="icicibank" checked class="bank-cb accent-emerald-600" /> ICICI
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 text-xs cursor-pointer bg-slate-50">
-                <input type="checkbox" value="sbi" checked class="bank-cb accent-emerald-600" /> SBI
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 text-xs cursor-pointer bg-slate-50">
-                <input type="checkbox" value="slice" checked class="bank-cb accent-emerald-600" /> Slice
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 text-xs cursor-pointer bg-slate-50">
-                <input type="checkbox" value="axisbank" class="bank-cb accent-emerald-600" /> Axis
-              </label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 text-xs cursor-pointer bg-slate-50">
-                <input type="checkbox" value="kotak" class="bank-cb accent-emerald-600" /> Kotak
-              </label>
-            </div>
-          </div>
-
-          <div class="relative rounded-xl bg-slate-900 text-slate-100 p-3.5 max-h-72 overflow-y-auto table-scroll">
-            <pre class="text-[11px] leading-relaxed"><code id="appsScriptCode"></code></pre>
-          </div>
-
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 space-y-1.5">
-            <p class="font-semibold text-slate-800">Quick 3-Minute Setup:</p>
-            <ol class="list-decimal list-inside space-y-1">
-              <li>Create a blank Google Sheet and open <strong>Extensions → Apps Script</strong>.</li>
-              <li>Paste the script above, save it, and click <strong>Run → fetchBankAlertsToSheet</strong> once to create the <code>Transactions</code> tab and grant Gmail read access.</li>
-              <li>Add a <strong>Time-driven trigger</strong> (every 1 hour) for <code>fetchBankAlertsToSheet</code>.</li>
-              <li>Click <strong>Deploy → New deployment → Web app</strong> (Execute as: <strong>Me</strong>, Who has access: <strong>Anyone</strong>), copy the <code>/exec</code> URL, and paste it in the card above.</li>
-            </ol>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- TAB 5: AUTO-RULES -->
@@ -840,6 +697,7 @@ create policy "own_rows_all" on public.transactions
       'Rent & Housing',
       'Health & Medical',
       'Entertainment',
+      'Opening Balance',
       'Income / Salary',
       'Refund / Cashback',
       'Transfer / CC Bill',
@@ -855,6 +713,7 @@ create policy "own_rows_all" on public.transactions
       'Rent & Housing': '#8b5cf6',
       'Health & Medical': '#14b8a6',
       'Entertainment': '#f59e0b',
+      'Opening Balance': '#0ea5e9',
       'Income / Salary': '#22c55e',
       'Refund / Cashback': '#84cc16',
       'Transfer / CC Bill': '#94a3b8',
@@ -1080,7 +939,6 @@ create policy "own_rows_all" on public.transactions
       renderDashboard();
       renderTransactions();
       renderRules();
-      updateSheetSyncUI();
       updateSupabaseUI();
       lucide.createIcons();
     }
@@ -1111,28 +969,29 @@ create policy "own_rows_all" on public.transactions
       document.getElementById('kpiSavingsRate').textContent = savingsRate !== null ? `Savings rate: ${savingsRate}%` : 'Savings rate: —';
 
       const stmtCount = list.filter(t => t.source === 'statement').length;
-      const gmailCount = list.filter(t => t.source === 'gmail').length;
+      const manualCount = list.filter(t => t.source === 'manual').length;
       document.getElementById('kpiCount').textContent = list.length;
-      document.getElementById('kpiSourceSplit').textContent = `${stmtCount} stmt · ${gmailCount} Gmail · ${state.duplicatesSkipped} dup skipped`;
+      document.getElementById('kpiSourceSplit').textContent = `${stmtCount} stmt · ${manualCount} manual · ${state.duplicatesSkipped} dup skipped`;
 
-      // Live Current Account Balance (uses ALL transactions or transactions >= balanceAsOfDate)
-      const openBal = Number(state.openingBalance) || 0;
+      // Live Current Account Balance (Opening Balance is stored as a credit inflow entry, so Credits - Debits = Current Balance)
       const asOf = state.balanceAsOfDate || '';
       const balTx = asOf ? state.transactions.filter(t => t.date >= asOf) : state.transactions;
       const balCredits = balTx.filter(t => t.type === 'credit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0);
       const balDebits = balTx.filter(t => t.type === 'debit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0);
-      const currentBal = openBal + balCredits - balDebits;
+      const currentBal = balCredits - balDebits;
+      const openEntry = state.transactions.find(t => t.id === 'opening_balance_inflow');
 
       const obInput = document.getElementById('openingBalanceInput');
       const aoInput = document.getElementById('balanceAsOfInput');
-      if (document.activeElement !== obInput) obInput.value = openBal !== 0 ? openBal : '';
+      if (document.activeElement !== obInput) obInput.value = openEntry ? openEntry.amount : (Number(state.openingBalance) || '');
       if (document.activeElement !== aoInput) aoInput.value = asOf;
 
       const curBalEl = document.getElementById('kpiCurrentBalance');
       curBalEl.textContent = (currentBal < 0 ? '-' : '') + formatINR(Math.abs(currentBal));
       curBalEl.className = `mt-2 text-3xl font-bold tracking-tight tabular-nums ${currentBal < 0 ? 'text-rose-300' : 'text-white'}`;
       const sinceTxt = asOf ? ` since ${formatDateShort(asOf)}` : ' across all entries';
-      document.getElementById('balanceBreakdown').textContent = `Opening ${formatINR(openBal)} + ${formatINR(balCredits)} in − ${formatINR(balDebits)} out${sinceTxt}`;
+      const openTxt = openEntry ? ` · Opening inflow: ${formatINR(openEntry.amount)}` : '';
+      document.getElementById('balanceBreakdown').textContent = `${formatINR(balCredits)} total inflow − ${formatINR(balDebits)} total outflow${sinceTxt}${openTxt}`;
 
       // Budget bar (scales against selected period: if All Months, use latest month)
       document.getElementById('budgetInput').value = state.budget;
@@ -1399,7 +1258,6 @@ create policy "own_rows_all" on public.transactions
         btn.classList.toggle('active', btn.dataset.tab === name);
       });
       if (name === 'dashboard') renderDashboard();
-      if (name === 'gmail') updateAppsScript();
       lucide.createIcons();
     }
 
@@ -2096,302 +1954,6 @@ create policy "own_rows_all" on public.transactions
       return { amount, type, date, description: merchant, category, isTransfer: false, source: 'gmail' };
     }
 
-    // ============== GOOGLE APPS SCRIPT GENERATOR ==============
-    function updateAppsScript() {
-      const checked = Array.from(document.querySelectorAll('.bank-cb:checked')).map(cb => cb.value);
-      const senderExpr = b => b === 'slice' ? '(from:sliceit.com OR from:slice.bank.in OR from:slice)' : `from:${b}`;
-      const fromQuery = checked.length ? checked.map(senderExpr).join(' OR ') : 'from:hdfcbank OR from:icicibank OR from:sbi OR from:sliceit.com';
-      const tokenVal = (document.getElementById('sheetTokenInput')?.value || '').trim();
-      const code = `/**
- * RupeeFlow — Google Sheets Permanent Cloud DB + Gmail Auto-Fetcher
- * Sheet tab: "Transactions" (auto-created on first run)
- * Deploy as Web App: Execute as = Me | Who has access = Anyone
- */
-const SHEET_NAME = 'Transactions';
-const SYNC_TOKEN = '${tokenVal.replace(/'/g, "\\'")}'; // Leave blank to disable token check
-
-function getOrCreateSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) {
-    sh = ss.insertSheet(SHEET_NAME);
-    sh.appendRow(['id', 'date', 'description', 'type', 'amount', 'category', 'source', 'isTransfer', 'fingerprint']);
-    sh.setFrozenRows(1);
-  }
-  return sh;
-}
-
-function makeFingerprint_(date, amount, type, desc) {
-  const norm = String(desc || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 28);
-  const amt = Math.round((Number(amount) || 0) * 100);
-  return date + '|' + amt + '|' + type + '|' + norm;
-}
-
-function authOk_(token) {
-  return !SYNC_TOKEN || String(token || '') === SYNC_TOKEN;
-}
-
-function jsonOut_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-// READ all saved transactions from Google Sheet
-function doGet(e) {
-  const token = (e && e.parameter && e.parameter.token) || '';
-  if (!authOk_(token)) return jsonOut_({ ok: false, error: 'Invalid sync token' });
-
-  const sh = getOrCreateSheet_();
-  const data = sh.getDataRange().getValues();
-  const txs = [];
-  for (let i = 1; i < data.length; i++) {
-    const r = data[i];
-    if (!r[1] && !r[2]) continue;
-    const dateVal = r[1] instanceof Date
-      ? Utilities.formatDate(r[1], Session.getScriptTimeZone(), 'yyyy-MM-dd')
-      : String(r[1]).slice(0, 10);
-    txs.push({
-      id: String(r[0] || ('sh_' + i)),
-      date: dateVal,
-      description: String(r[2] || ''),
-      type: String(r[3] || 'debit'),
-      amount: Number(r[4]) || 0,
-      category: String(r[5] || 'Other'),
-      source: String(r[6] || 'statement'),
-      isTransfer: String(r[7]).toLowerCase() === 'true'
-    });
-  }
-  return jsonOut_({ ok: true, transactions: txs, count: txs.length });
-}
-
-// WRITE / SYNC transactions from RupeeFlow to Google Sheet (deduplicated)
-function doPost(e) {
-  try {
-    const payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (!authOk_(payload.token)) return jsonOut_({ ok: false, error: 'Invalid sync token' });
-
-    const sh = getOrCreateSheet_();
-    const incoming = Array.isArray(payload.transactions) ? payload.transactions : [];
-    const action = payload.action || 'upsert';
-
-    if (action === 'delete' && payload.id) {
-      const vals = sh.getDataRange().getValues();
-      for (let i = vals.length - 1; i >= 1; i--) {
-        if (String(vals[i][0]) === String(payload.id)) {
-          sh.deleteRow(i + 1);
-          return jsonOut_({ ok: true, deleted: payload.id });
-        }
-      }
-      return jsonOut_({ ok: true, deleted: null });
-    }
-
-    const vals = sh.getDataRange().getValues();
-    const existingFp = new Set();
-    for (let i = 1; i < vals.length; i++) {
-      existingFp.add(String(vals[i][8] || makeFingerprint_(vals[i][1], vals[i][4], vals[i][3], vals[i][2])));
-    }
-
-    const toAppend = [];
-    incoming.forEach(t => {
-      const fp = makeFingerprint_(t.date, t.amount, t.type, t.description);
-      if (existingFp.has(fp)) return;
-      existingFp.add(fp);
-      toAppend.push([
-        t.id || ('tx_' + Date.now()),
-        t.date,
-        t.description,
-        t.type,
-        Number(t.amount) || 0,
-        t.category || 'Other',
-        t.source || 'statement',
-        Boolean(t.isTransfer),
-        fp
-      ]);
-    });
-
-    if (toAppend.length > 0) {
-      sh.getRange(sh.getLastRow() + 1, 1, toAppend.length, 9).setValues(toAppend);
-    }
-    return jsonOut_({ ok: true, added: toAppend.length, total: sh.getLastRow() - 1 });
-  } catch (err) {
-    return jsonOut_({ ok: false, error: String(err) });
-  }
-}
-
-// AUTO-FETCH Gmail bank/UPI alerts (set 1-hour Time-driven trigger)
-function fetchBankAlertsToSheet() {
-  const sh = getOrCreateSheet_();
-  const query = '(${fromQuery}) (debited OR credited OR spent OR INR OR "Rs.") newer_than:7d';
-  const threads = GmailApp.search(query, 0, 50);
-
-  const vals = sh.getDataRange().getValues();
-  const existingFp = new Set();
-  for (let i = 1; i < vals.length; i++) {
-    existingFp.add(String(vals[i][8] || makeFingerprint_(vals[i][1], vals[i][4], vals[i][3], vals[i][2])));
-  }
-
-  const toAppend = [];
-  threads.forEach(thread => {
-    thread.getMessages().forEach(msg => {
-      const body = msg.getPlainBody().replace(/\\s+/g, ' ');
-      const amtMatch = body.match(/(?:rs\\.?|inr|₹)\\s*([0-9][0-9,]*\\.?\\d{0,2})/i);
-      if (!amtMatch) return;
-
-      const amount = parseFloat(amtMatch[1].replace(/,/g, ''));
-      const isCredit = /\\b(credited|received|deposited|refunded)\\b/i.test(body);
-      const type = isCredit ? 'credit' : 'debit';
-      const dateStr = Utilities.formatDate(msg.getDate(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
-      const mAt = body.match(/(?:\\bat\\b|\\bto\\b|\\binfo:\\s*)([A-Za-z0-9\\/\\.\\-_\\s]{3,40}?)(?=\\s+\\bon\\b|\\s*\\.|\\s*;|$)/i);
-      const desc = mAt ? mAt[1].trim() : msg.getSubject().slice(0, 44);
-      const fp = makeFingerprint_(dateStr, amount, type, desc);
-
-      if (!existingFp.has(fp)) {
-        existingFp.add(fp);
-        toAppend.push(['gm_' + msg.getId().slice(-8), dateStr, desc, type, amount, isCredit ? 'Income / Salary' : 'Other', 'gmail', false, fp]);
-      }
-    });
-  });
-
-  if (toAppend.length > 0) {
-    sh.getRange(sh.getLastRow() + 1, 1, toAppend.length, 9).setValues(toAppend);
-  }
-}`;
-      document.getElementById('appsScriptCode').textContent = code;
-    }
-
-    // ============== GOOGLE SHEETS CLOUD SYNC HELPERS ==============
-    function updateSheetSyncUI() {
-      const connected = Boolean(state.sheetUrl && state.sheetUrl.startsWith('https://'));
-      const pill = document.getElementById('sheetStatusPill');
-      const hdrLabel = document.getElementById('headerSyncLabel');
-      const hdrBtn = document.getElementById('btnHeaderSync');
-      const msg = document.getElementById('sheetLastSyncMsg');
-      if (document.getElementById('sheetUrlInput').value === '' && state.sheetUrl) {
-        document.getElementById('sheetUrlInput').value = state.sheetUrl;
-      }
-      if (document.getElementById('sheetTokenInput').value === '' && state.sheetToken) {
-        document.getElementById('sheetTokenInput').value = state.sheetToken;
-      }
-      document.getElementById('sheetAutoSyncCb').checked = state.sheetAutoSync !== false;
-
-      if (connected) {
-        pill.textContent = 'Connected';
-        pill.className = 'self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800';
-        hdrLabel.textContent = 'Sheet Synced';
-        hdrBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100';
-        if (state.lastSyncAt) msg.textContent = `Last synced: ${state.lastSyncAt} · Data is backed up in your Google Drive.`;
-      } else {
-        pill.textContent = 'Not Connected';
-        pill.className = 'self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700';
-        hdrLabel.textContent = 'Local Only';
-        hdrBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-medium hover:bg-slate-50';
-      }
-    }
-
-    async function pullFromGoogleSheet(silent = false) {
-      const urlInput = document.getElementById('sheetUrlInput').value.trim();
-      const tokenInput = document.getElementById('sheetTokenInput').value.trim();
-      const url = urlInput || state.sheetUrl;
-      const token = tokenInput !== '' ? tokenInput : (state.sheetToken || '');
-      if (!url || !url.startsWith('https://')) {
-        if (!silent) showToast('Enter a valid https:// Apps Script Web App URL.', 'error');
-        return;
-      }
-      state.sheetUrl = url;
-      state.sheetToken = token;
-      saveState();
-
-      const btn = document.getElementById('btnSheetPull');
-      btn.disabled = true;
-      try {
-        const sep = url.includes('?') ? '&' : '?';
-        const fullUrl = token ? `${url}${sep}token=${encodeURIComponent(token)}` : url;
-        const res = await fetch(fullUrl);
-        const data = await res.json();
-        if (!data || !data.ok) {
-          throw new Error(data?.error || 'Could not read from Google Sheet.');
-        }
-        const incoming = Array.isArray(data.transactions) ? data.transactions : [];
-        const existing = getExistingFingerprints();
-        let added = 0;
-        incoming.forEach(t => {
-          const cleanTx = {
-            id: t.id || ('sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-            date: String(t.date || '').slice(0, 10),
-            description: String(t.description || ''),
-            type: t.type === 'credit' ? 'credit' : 'debit',
-            amount: Number(t.amount) || 0,
-            category: t.category || autoCategorize(t.description, t.type),
-            source: t.source || 'gmail',
-            isTransfer: Boolean(t.isTransfer)
-          };
-          if (!cleanTx.date || !cleanTx.amount) return;
-          const fp = fingerprint(cleanTx);
-          if (!existing.has(fp)) {
-            state.transactions.push(cleanTx);
-            existing.add(fp);
-            added++;
-          }
-        });
-        if (incoming.length > 0) state.isDemo = false;
-        state.lastSyncAt = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-        saveState();
-        updateSheetSyncUI();
-        renderAll();
-        if (!silent) showToast(`Synced! Pulled ${added} new entr${added === 1 ? 'y' : 'ies'} (${incoming.length} total in Sheet).`);
-      } catch (err) {
-        if (!silent) showToast(`Sheet pull failed: ${err.message || 'Check Web App URL & access = Anyone.'}`, 'error');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function pushToGoogleSheet(txList = null, silent = false) {
-      const url = document.getElementById('sheetUrlInput').value.trim() || state.sheetUrl;
-      const token = document.getElementById('sheetTokenInput').value.trim() || state.sheetToken || '';
-      if (!url || !url.startsWith('https://')) {
-        if (!silent) showToast('Save your Google Sheet Web App URL first.', 'warn');
-        return;
-      }
-      const list = txList || state.transactions;
-      if (list.length === 0) {
-        if (!silent) showToast('No transactions to push.', 'warn');
-        return;
-      }
-      state.sheetUrl = url;
-      state.sheetToken = token;
-      saveState();
-
-      const btn = document.getElementById('btnSheetPush');
-      btn.disabled = true;
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'upsert', token, transactions: list })
-        });
-        const data = await res.json();
-        if (!data || !data.ok) throw new Error(data?.error || 'Push failed');
-        state.lastSyncAt = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-        saveState();
-        updateSheetSyncUI();
-        if (!silent) showToast(`Saved to Google Sheet: ${data.added} new added (${data.total} total).`);
-      } catch (err) {
-        if (!silent) showToast(`Sheet push failed: ${err.message || 'Check deployment URL.'}`, 'error');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function maybeAutoPush(txList) {
-      if (sbUser && state.sbAutoSync !== false && txList.length > 0) {
-        sbPush(txList, true);
-      }
-      if (state.sheetUrl && state.sheetUrl.startsWith('https://') && state.sheetAutoSync !== false && txList.length > 0) {
-        pushToGoogleSheet(txList, true);
-      }
-    }
-
     // ============== SUPABASE CLOUD SYNC ==============
     let sbClient = null;
     let sbUser = null;
@@ -2572,11 +2134,53 @@ function fetchBankAlertsToSheet() {
 
       // Dashboard controls
       document.getElementById('dashMonthFilter').addEventListener('change', renderDashboard);
-      document.getElementById('openingBalanceInput').addEventListener('input', e => {
-        const val = parseFloat(e.target.value);
-        state.openingBalance = isNaN(val) ? 0 : val;
+      document.getElementById('openingBalanceForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const val = parseFloat(document.getElementById('openingBalanceInput').value);
+        const asOf = document.getElementById('balanceAsOfInput').value || new Date().toISOString().slice(0, 10);
+        if (isNaN(val) || val < 0) {
+          showToast('Enter a valid balance amount (0 or higher).', 'warn');
+          return;
+        }
+        state.openingBalance = val;
+        state.balanceAsOfDate = document.getElementById('balanceAsOfInput').value || '';
+        // Remove previous opening balance entry so it updates cleanly instead of duplicating
+        state.transactions = state.transactions.filter(t => t.id !== 'opening_balance_inflow');
+        if (val > 0) {
+          const entry = {
+            id: 'opening_balance_inflow',
+            date: asOf,
+            description: 'Opening Balance (Inflow)',
+            type: 'credit',
+            amount: val,
+            category: 'Opening Balance',
+            source: 'manual',
+            isTransfer: false
+          };
+          state.transactions.unshift(entry);
+          // Upsert to Supabase if connected (replace old opening balance row by id)
+          if (sbUser && sbClient && state.sbAutoSync !== false) {
+            sbClient.from('transactions').upsert({
+              id: entry.id,
+              user_id: sbUser.id,
+              date: entry.date,
+              description: entry.description,
+              type: entry.type,
+              amount: entry.amount,
+              category: entry.category,
+              source: entry.source,
+              is_transfer: false,
+              fingerprint: fingerprint(entry)
+            }, { onConflict: 'id' }).then(({ error }) => {
+              if (error) showToast(`Saved locally; Supabase sync error: ${error.message}`, 'warn');
+            });
+          }
+          showToast(`Opening balance inflow of ${formatINR(val)} saved & applied!`);
+        } else {
+          showToast('Opening balance cleared');
+        }
         saveState();
-        renderDashboard();
+        renderAll();
       });
       document.getElementById('balanceAsOfInput').addEventListener('change', e => {
         state.balanceAsOfDate = e.target.value || '';
@@ -2658,23 +2262,6 @@ function fetchBankAlertsToSheet() {
       });
       document.getElementById('btnSbPull').addEventListener('click', () => sbPull(false));
       document.getElementById('btnSbPush').addEventListener('click', () => sbPush(null, false));
-      document.getElementById('btnSheetPull').addEventListener('click', () => pullFromGoogleSheet(false));
-      document.getElementById('btnSheetPush').addEventListener('click', () => pushToGoogleSheet(null, false));
-      document.getElementById('btnSheetDisconnect').addEventListener('click', () => {
-        state.sheetUrl = '';
-        state.sheetToken = '';
-        state.lastSyncAt = '';
-        document.getElementById('sheetUrlInput').value = '';
-        document.getElementById('sheetTokenInput').value = '';
-        saveState();
-        updateSheetSyncUI();
-        showToast('Disconnected from Google Sheet');
-      });
-      document.getElementById('sheetAutoSyncCb').addEventListener('change', e => {
-        state.sheetAutoSync = e.target.checked;
-        saveState();
-      });
-      document.getElementById('sheetTokenInput').addEventListener('input', updateAppsScript);
 
       document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
       document.getElementById('btnExportCsv2').addEventListener('click', exportCsv);
@@ -2819,55 +2406,6 @@ function fetchBankAlertsToSheet() {
         else showToast('Need a header row plus at least 1 data row', 'error');
       });
 
-      // Gmail Auto-Fetch Tab
-      document.querySelectorAll('.sample-email-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('emailAlertInput').value = SAMPLE_EMAILS[btn.dataset.sampleEmail] || '';
-          document.getElementById('btnParseEmailAlert').click();
-        });
-      });
-
-      document.getElementById('btnParseEmailAlert').addEventListener('click', () => {
-        const parsed = parseIndianBankEmail(document.getElementById('emailAlertInput').value);
-        if (!parsed || parsed.amount <= 0) {
-          showToast('Could not find an amount (₹ / Rs. / INR) in that email text.', 'error');
-          return;
-        }
-        lastParsedEmail = parsed;
-        document.getElementById('epAmount').textContent = (parsed.type === 'credit' ? '+' : '-') + formatINR(parsed.amount);
-        document.getElementById('epDate').textContent = formatDateShort(parsed.date);
-        document.getElementById('epMerchant').textContent = parsed.description;
-        document.getElementById('epCategory').textContent = parsed.category;
-        const badge = document.getElementById('epTypeBadge');
-        badge.textContent = parsed.type === 'credit' ? 'Credit' : 'Debit';
-        badge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${parsed.type === 'credit' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
-        document.getElementById('emailParsedCard').classList.remove('hidden');
-      });
-
-      document.getElementById('btnAddParsedEmail').addEventListener('click', () => {
-        if (!lastParsedEmail) return;
-        const existing = getExistingFingerprints();
-        const tx = { ...lastParsedEmail, id: 'gm_' + Date.now() };
-        if (existing.has(fingerprint(tx))) {
-          state.duplicatesSkipped += 1;
-          saveState();
-          renderDashboard();
-          showToast('Duplicate skipped — already exists in tracker', 'warn');
-          return;
-        }
-        state.transactions.push(tx);
-        state.isDemo = false;
-        maybeAutoPush([tx]);
-        saveState();
-        document.getElementById('emailParsedCard').classList.add('hidden');
-        document.getElementById('emailAlertInput').value = '';
-        renderAll();
-        showToast('Gmail alert added to tracker');
-      });
-
-      document.querySelectorAll('.bank-cb').forEach(cb => cb.addEventListener('change', updateAppsScript));
-      document.getElementById('btnCopyScript').addEventListener('click', () => copyText(document.getElementById('appsScriptCode').textContent));
-
       // Auto-Rules Tab
       document.getElementById('addUpiForm').addEventListener('submit', e => {
         e.preventDefault();
@@ -2929,7 +2467,6 @@ function fetchBankAlertsToSheet() {
     document.addEventListener('DOMContentLoaded', () => {
       populateSelects();
       bindEvents();
-      updateAppsScript();
       renderAll();
       tryRestoreSupabaseSession();
     });
