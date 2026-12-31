@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rupeeflow-v2';
+const CACHE_NAME = 'rupeeflow-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -28,9 +28,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for same-origin requests so GitHub Pages updates load immediately when online
+  // Network-first with revalidation so GitHub Pages updates load immediately when online
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();

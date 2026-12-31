@@ -1619,7 +1619,7 @@ create policy "own_wealth_all" on public.wealth_items
     async function pushAppStateBundle() {
       if (!sbUser || !sbClient) return;
       const bundle = buildAppStateBundle();
-      await sbClient.from('wealth_items').upsert({
+      const { error } = await sbClient.from('wealth_items').upsert({
         id: 'app_state_v1_' + sbUser.id,
         user_id: sbUser.id,
         kind: 'app_state',
@@ -1628,6 +1628,7 @@ create policy "own_wealth_all" on public.wealth_items
         amount: 0,
         emi: 0
       }, { onConflict: 'id' });
+      if (error) throw error;
     }
 
     function scheduleAppStateSync() {
@@ -3822,7 +3823,11 @@ create policy "own_wealth_all" on public.wealth_items
         state.sbLastSync = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
         saveState(true);
         renderAll();
-        if (!silent) showToast(`Pulled ${added} new entr${added === 1 ? 'y' : 'ies'} (${(data || []).length} total in Supabase).`);
+        if (!silent) {
+          const recN = (state.recurringItems || []).length;
+          const goalN = (state.savingsGoals || []).length;
+          showToast(`Pulled ${added} new tx · ${recN} recurring · ${goalN} goals`);
+        }
       } catch (err) {
         if (!silent) showToast(`Supabase pull failed: ${err.message}`, 'error');
       }
