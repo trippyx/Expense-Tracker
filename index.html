@@ -921,6 +921,12 @@ create policy "own_wealth_all" on public.wealth_items
             </label>
           </div>
         </div>
+        <div id="mLoanLinkWrap" class="hidden rounded-xl bg-rose-50/70 border border-rose-200 p-3 space-y-1">
+          <label for="mLoanId" class="block text-[11px] font-semibold text-rose-800">Belongs to a loan? (Optional — auto-reduces balance)</label>
+          <select id="mLoanId" class="w-full px-2.5 py-1.5 rounded-lg border border-rose-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <option value="">No — don't adjust any loan</option>
+          </select>
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="btnCancelAddModal" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
           <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Save Entry</button>
@@ -991,6 +997,7 @@ create policy "own_wealth_all" on public.wealth_items
       'Rent & Housing',
       'Health & Medical',
       'Entertainment',
+      'Loan',
       'Opening Balance',
       'Income / Salary',
       'Refund / Cashback',
@@ -1007,6 +1014,7 @@ create policy "own_wealth_all" on public.wealth_items
       'Rent & Housing': '#8b5cf6',
       'Health & Medical': '#14b8a6',
       'Entertainment': '#f59e0b',
+      'Loan': '#ef4444',
       'Opening Balance': '#0ea5e9',
       'Income / Salary': '#22c55e',
       'Refund / Cashback': '#84cc16',
@@ -2782,8 +2790,29 @@ create policy "own_wealth_all" on public.wealth_items
       document.getElementById('btnExportCsv2').addEventListener('click', exportCsv);
 
       // Add Manual Modal
+      const refreshModalLoans = () => {
+        const wrap = document.getElementById('mLoanLinkWrap');
+        const sel = document.getElementById('mLoanId');
+        const isDebit = document.getElementById('mType').value === 'debit';
+        const loans = (Array.isArray(state.wealthItems) ? state.wealthItems : []).filter(w => w.kind === 'loan');
+        if (isDebit && loans.length > 0) {
+          sel.innerHTML = `<option value="">No — don't adjust any loan</option>` +
+            loans.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)} — ${formatINR(l.amount)} left</option>`).join('');
+          wrap.classList.remove('hidden');
+        } else {
+          sel.value = '';
+          wrap.classList.add('hidden');
+        }
+      };
+      document.getElementById('mType').addEventListener('change', refreshModalLoans);
+      document.getElementById('mLoanId').addEventListener('change', e => {
+        if (e.target.value) {
+          document.getElementById('mCat').value = 'Loan';
+        }
+      });
       const openAdd = () => {
         document.getElementById('mDate').value = new Date().toISOString().slice(0, 10);
+        refreshModalLoans();
         document.getElementById('addModal').classList.remove('hidden');
       };
       const closeAdd = () => document.getElementById('addModal').classList.add('hidden');
@@ -2804,6 +2833,16 @@ create policy "own_wealth_all" on public.wealth_items
           id: 'tx_' + Date.now(),
           date, description, amount, type, category, isTransfer, source: 'manual'
         };
+        const linkedLoanId = document.getElementById('mLoanId').value;
+        let loanMsg = '';
+        if (type === 'debit' && linkedLoanId && Array.isArray(state.wealthItems)) {
+          const loan = state.wealthItems.find(w => w.id === linkedLoanId && w.kind === 'loan');
+          if (loan) {
+            loan.amount = Math.max(0, Math.round(((Number(loan.amount) || 0) - amount) * 100) / 100);
+            upsertWealthSupabase(loan);
+            loanMsg = ` · Reduced "${loan.name}" by ${formatINR(amount)}`;
+          }
+        }
         state.transactions.push(newEntry);
         maybeAutoPush([newEntry]);
         state.isDemo = false;
@@ -2811,7 +2850,7 @@ create policy "own_wealth_all" on public.wealth_items
         e.target.reset();
         closeAdd();
         renderAll();
-        showToast('Transaction added');
+        showToast('Transaction added' + loanMsg);
       });
 
       // Clear Demo Data Modal
