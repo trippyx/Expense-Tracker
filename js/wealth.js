@@ -1,0 +1,191 @@
+function renderWealth() {
+  if (!Array.isArray(state.wealthItems)) state.wealthItems = [];
+  const invs = state.wealthItems.filter(w => w.kind === 'investment');
+  const loans = state.wealthItems.filter(w => w.kind === 'loan');
+  const invSum = invs.reduce((s, w) => s + (Number(w.amount) || 0), 0);
+  const loanSum = loans.reduce((s, w) => s + (Number(w.amount) || 0), 0);
+  const emiSum = loans.reduce((s, w) => s + (Number(w.emi) || 0), 0);
+
+  const balTx = state.balanceAsOfDate ? state.transactions.filter(t => t.date >= state.balanceAsOfDate) : state.transactions;
+  const curBal = balTx.filter(t => t.type === 'credit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0) -
+                 balTx.filter(t => t.type === 'debit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0);
+  const nw = curBal + invSum - loanSum;
+
+  document.getElementById('invTotalBadge').textContent = formatINR(invSum);
+  document.getElementById('loanTotalBadge').textContent = formatINR(loanSum);
+  document.getElementById('loanEmiSubtitle').textContent = `Total monthly EMI: ${formatINR(emiSum)}`;
+  document.getElementById('wealthTabNetWorth').textContent = (nw < 0 ? '-' : '') + formatINR(Math.abs(nw));
+
+  const invBody = document.getElementById('invTableBody');
+  const invMobile = document.getElementById('invMobileList');
+  if (invs.length === 0) {
+    invBody.innerHTML = '<tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">No investments added yet.</td></tr>';
+    if (invMobile) invMobile.innerHTML = '<div class="py-5 text-center text-xs text-slate-400">No investments added yet.</div>';
+  } else {
+    if (invMobile) {
+      invMobile.innerHTML = invs.map(w => `
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(w.name)}</p>
+            <p class="text-xs text-slate-500">${escapeHtml(w.category)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-amt-input w-24 sm:w-28 text-right px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-semibold tabular-nums" value="${Number(w.amount) || 0}" />
+            <button type="button" data-id="${escapeHtml(w.id)}" class="wealth-del-btn p-1.5 text-slate-400 hover:text-rose-600" title="Remove">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    invBody.innerHTML = invs.map(w => `
+      <tr>
+        <td class="px-3 py-2 font-medium text-slate-900">${escapeHtml(w.name)}</td>
+        <td class="px-3 py-2 text-slate-500">${escapeHtml(w.category)}</td>
+        <td class="px-3 py-2 text-right">
+          <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-amt-input w-28 text-right px-2 py-1 rounded border border-slate-200 text-xs tabular-nums" value="${Number(w.amount) || 0}" />
+        </td>
+        <td class="px-2 py-2 text-right">
+          <button type="button" data-id="${escapeHtml(w.id)}" class="wealth-del-btn p-1 text-slate-400 hover:text-rose-600" title="Remove">×</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  const calcEmisLeft = (balance, emi, annualRate, dueDay) => {
+    const P = Number(balance) || 0;
+    const E = Number(emi) || 0;
+    const R = Number(annualRate) || 0;
+    const D = Number(dueDay) || 0;
+    if (P <= 0) return { label: 'Paid off', tone: 'text-emerald-600 font-semibold' };
+    if (E <= 0) return { label: '—', tone: 'text-slate-400' };
+    let n = 0;
+    if (R > 0) {
+      const r = (R / 100) / 12;
+      if (E <= P * r) return { label: 'EMI < interest', tone: 'text-rose-600 font-semibold' };
+      n = Math.ceil(-Math.log(1 - (P * r) / E) / Math.log(1 + r));
+    } else {
+      n = Math.ceil(P / E);
+    }
+    const now = new Date();
+    const monthsOffset = D > 0 ? (now.getDate() <= D ? n - 1 : n) : n - 1;
+    const endDate = new Date(now.getFullYear(), now.getMonth() + Math.max(0, monthsOffset), 1);
+    const endMonthLabel = endDate.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+    const yrs = Math.floor(n / 12);
+    const mos = n % 12;
+    const leftTxt = n >= 12 ? `${n} (${yrs}y ${mos}m)` : `${n} mo`;
+    return { label: `${endMonthLabel} · ${leftTxt}`, tone: 'text-slate-700 font-semibold' };
+  };
+
+  const loanBody = document.getElementById('loanTableBody');
+  if (loans.length === 0) {
+    loanBody.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">No loans or dues added yet.</div>';
+  } else {
+    loanBody.innerHTML = loans.map(w => {
+      const emiInfo = calcEmisLeft(w.amount, w.emi, w.rate, w.dueDay);
+      return `
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-xs font-bold text-slate-900">${escapeHtml(w.name)}</span>
+              <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">${escapeHtml(w.category)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[11px] tabular-nums ${emiInfo.tone}">${escapeHtml(emiInfo.label)}</span>
+              <button type="button" data-id="${escapeHtml(w.id)}" class="wealth-del-btn p-1 rounded text-slate-400 hover:text-rose-600" title="Remove">×</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Balance (₹)</label>
+              <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-amt-input w-full px-2 py-1 rounded border border-slate-200 bg-white text-xs tabular-nums" value="${Number(w.amount) || 0}" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-500 mb-0.5">EMI / mo (₹)</label>
+              <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-emi-input w-full px-2 py-1 rounded border border-slate-200 bg-white text-xs tabular-nums" value="${Number(w.emi) || 0}" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Rate %</label>
+              <input type="number" step="0.01" min="0" max="100" data-id="${escapeHtml(w.id)}" class="wealth-rate-input w-full px-2 py-1 rounded border border-slate-200 bg-white text-xs tabular-nums" value="${Number(w.rate) || ''}" placeholder="0%" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Due Day</label>
+              <input type="number" min="1" max="31" data-id="${escapeHtml(w.id)}" class="wealth-day-input w-full px-2 py-1 rounded border border-slate-200 bg-white text-xs tabular-nums" value="${Number(w.dueDay) || ''}" placeholder="—" />
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.querySelectorAll('.wealth-amt-input').forEach(inp => {
+    inp.addEventListener('change', e => {
+      const item = state.wealthItems.find(x => x.id === e.target.dataset.id);
+      if (item) {
+        item.amount = Math.max(0, parseFloat(e.target.value) || 0);
+        saveState();
+        upsertWealthSupabase(item);
+        renderDashboard();
+        renderWealth();
+        showToast('Updated value');
+      }
+    });
+  });
+  document.querySelectorAll('.wealth-emi-input').forEach(inp => {
+    inp.addEventListener('change', e => {
+      const item = state.wealthItems.find(x => x.id === e.target.dataset.id);
+      if (item) {
+        item.emi = Math.max(0, parseFloat(e.target.value) || 0);
+        syncLoanToRecurring(item);
+        saveState();
+        upsertWealthSupabase(item);
+        renderDashboard();
+        renderWealth();
+        showToast('Updated EMI');
+      }
+    });
+  });
+  document.querySelectorAll('.wealth-rate-input').forEach(inp => {
+    inp.addEventListener('change', e => {
+      const item = state.wealthItems.find(x => x.id === e.target.dataset.id);
+      if (item) {
+        item.rate = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+        saveState();
+        renderWealth();
+        showToast('Updated interest rate');
+      }
+    });
+  });
+  document.querySelectorAll('.wealth-day-input').forEach(inp => {
+    inp.addEventListener('change', e => {
+      const item = state.wealthItems.find(x => x.id === e.target.dataset.id);
+      if (item) {
+        const raw = parseInt(e.target.value, 10);
+        item.dueDay = raw > 0 ? Math.min(31, Math.max(1, raw)) : 0;
+        syncLoanToRecurring(item);
+        saveState();
+        renderDashboard();
+        renderWealth();
+        showToast('Updated deduction day');
+      }
+    });
+  });
+  document.querySelectorAll('.wealth-del-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const id = e.currentTarget.dataset.id;
+      state.wealthItems = state.wealthItems.filter(x => x.id !== id);
+      if (Array.isArray(state.recurringItems)) {
+        state.recurringItems = state.recurringItems.filter(r => !(r.linkedWealthId === id && r.autoFromLoan));
+        state.recurringItems.forEach(r => { if (r.linkedWealthId === id) r.linkedWealthId = ''; });
+      }
+      saveState();
+      deleteWealthSupabase(id);
+      renderDashboard();
+      renderWealth();
+      showToast('Item removed');
+    });
+  });
+  renderRecurring();
+  renderGoals();
+  renderIous();
+  lucide.createIcons();
+}
+
