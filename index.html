@@ -375,6 +375,21 @@
         </div>
       </div>
 
+      <!-- Upcoming Recurring Strip (shown when recurring items exist) -->
+      <div id="dashRecurringCard" class="hidden card p-4 border-indigo-200 bg-indigo-50/30 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="p-1.5 rounded-lg bg-indigo-100 text-indigo-700"><i data-lucide="calendar-clock" class="w-4 h-4"></i></span>
+            <div>
+              <h3 class="text-xs font-bold text-slate-900">Due This Month — Recurring Bills, SIPs &amp; EMIs</h3>
+              <p id="dashRecurringSub" class="text-[11px] text-slate-500">1-tap to log into transactions</p>
+            </div>
+          </div>
+          <button id="btnJumpRecurring" type="button" class="text-[11px] font-semibold text-indigo-700 hover:underline whitespace-nowrap">Manage →</button>
+        </div>
+        <div id="dashRecurringList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+
       <!-- KPI Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="card p-5">
@@ -737,34 +752,113 @@
           </div>
 
           <form id="addLoanForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="loanName" type="text" required placeholder="e.g. Home Loan / Slice Due" class="sm:col-span-4 px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            <select id="loanCat" class="sm:col-span-2 px-1.5 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
-              <option value="Home Loan">Home</option>
-              <option value="Car Loan">Car</option>
-              <option value="Personal">Personal</option>
-              <option value="Education">Education</option>
-              <option value="Credit Card EMI">Credit Card EMI</option>
-              <option value="Card / Slice">Card / Slice Due</option>
-              <option value="Other">Other</option>
-            </select>
-            <input id="loanAmount" type="number" step="0.01" min="0" required placeholder="Balance (₹)" class="sm:col-span-3 px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            <input id="loanEmi" type="number" step="0.01" min="0" placeholder="EMI (₹)" class="sm:col-span-2 px-2 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            <button type="submit" class="sm:col-span-1 px-2 py-2 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 flex items-center justify-center" title="Add loan">+</button>
+            <div class="sm:col-span-5">
+              <label for="loanName" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Loan / Due Name</label>
+              <input id="loanName" type="text" required placeholder="e.g. Home Loan / Slice Due" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="loanCat" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Type</label>
+              <select id="loanCat" class="w-full px-2 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <option value="Home Loan">Home</option>
+                <option value="Car Loan">Car</option>
+                <option value="Personal">Personal</option>
+                <option value="Education">Education</option>
+                <option value="Credit Card EMI">Credit Card EMI</option>
+                <option value="Card / Slice">Card / Slice Due</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="sm:col-span-4">
+              <label for="loanAmount" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Balance (₹)</label>
+              <input id="loanAmount" type="number" step="0.01" min="0" required placeholder="e.g. 250000" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="loanEmi" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">EMI / mo (₹)</label>
+              <input id="loanEmi" type="number" step="0.01" min="0" placeholder="e.g. 12000" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="loanRate" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Rate % (opt)</label>
+              <input id="loanRate" type="number" step="0.01" min="0" max="100" placeholder="e.g. 9.5" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" title="Optional annual interest rate (% p.a.)" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="loanDueDay" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Due Day (1–31)</label>
+              <input id="loanDueDay" type="number" min="1" max="31" placeholder="e.g. 5" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" title="Monthly deduction day (1-31)" />
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <button type="submit" class="w-full px-3 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 flex items-center justify-center gap-1 whitespace-nowrap" title="Add loan">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+              </button>
+            </div>
           </form>
 
-          <div class="overflow-x-auto table-scroll">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th class="px-3 py-2 font-semibold">Loan / Due</th>
-                  <th class="px-3 py-2 font-semibold text-right">Outstanding (₹)</th>
-                  <th class="px-3 py-2 font-semibold text-right">EMI / mo (₹)</th>
-                  <th class="px-2 py-2"></th>
-                </tr>
-              </thead>
-              <tbody id="loanTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
+          <div id="loanTableBody" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Recurring Bills, SIPs & EMIs Card -->
+      <div class="card p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="p-2 rounded-lg bg-indigo-50 text-indigo-600"><i data-lucide="repeat" class="w-4 h-4"></i></span>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Recurring Bills, SIPs &amp; EMIs</h3>
+              <p class="text-xs text-slate-500">Save monthly payments or SIPs and log them in 1 tap (auto-updates linked Loans/Investments).</p>
+            </div>
           </div>
+          <span id="recTotalBadge" class="text-xs font-bold text-indigo-700 tabular-nums">₹0 / mo</span>
+        </div>
+
+        <form id="addRecurringForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-5">
+            <label for="recName" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Bill / SIP / EMI Name</label>
+            <input id="recName" type="text" required placeholder="e.g. Rent / Nifty SIP / Home EMI" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="recAmount" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Amount (₹)</label>
+            <input id="recAmount" type="number" step="0.01" min="1" required placeholder="e.g. 5000" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="recDay" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Due Day (1–31)</label>
+            <input id="recDay" type="number" min="1" max="31" required value="5" placeholder="5" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="recType" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Type</label>
+            <select id="recType" class="w-full px-2 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="debit">Expense (Debit)</option>
+              <option value="credit">Income (Credit)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <label for="recCat" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Category</label>
+            <select id="recCat" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div class="sm:col-span-6">
+            <label for="recWealthLink" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Link to Loan / Investment (Optional)</label>
+            <select id="recWealthLink" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">None — just log transaction</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 flex items-end">
+            <button type="submit" class="w-full px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 flex items-center justify-center gap-1 whitespace-nowrap">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-3 py-2 font-semibold">Item</th>
+                <th class="px-3 py-2 font-semibold">Due Day</th>
+                <th class="px-3 py-2 font-semibold">Category</th>
+                <th class="px-3 py-2 font-semibold text-right">Amount</th>
+                <th class="px-3 py-2 font-semibold text-center">This Month</th>
+                <th class="px-2 py-2"></th>
+              </tr>
+            </thead>
+            <tbody id="recTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -1370,6 +1464,7 @@ create policy "own_wealth_all" on public.wealth_items
         transactions: [],
         rules: DEFAULT_RULES.slice(),
         wealthItems: [],
+        recurringItems: [],
         budget: 45000,
         categoryBudgets: {},
         duplicatesSkipped: 0,
@@ -1556,6 +1651,15 @@ create policy "own_wealth_all" on public.wealth_items
       state.transactions = state.transactions.filter(x => !delIds.has(String(x.id)));
       snapshot.forEach(x => selectedTxIds.delete(String(x.id)));
       const adjustedCount = applyLinkedWealthDelta(snapshot, -1);
+      if (Array.isArray(state.recurringItems)) {
+        snapshot.forEach(tx => {
+          if (!tx.recurringId) return;
+          const r = state.recurringItems.find(x => x.id === tx.recurringId);
+          if (r && (!tx.recurringMonth || r.lastLoggedMonth === tx.recurringMonth)) {
+            r.lastLoggedMonth = '';
+          }
+        });
+      }
       saveState();
       if (sbUser && sbClient && state.sbAutoSync !== false) {
         sbClient.from('transactions').delete().in('id', Array.from(delIds)).eq('user_id', sbUser.id).then(({ error }) => {
@@ -1573,6 +1677,13 @@ create policy "own_wealth_all" on public.wealth_items
           if (toRestore.length === 0) return;
           state.transactions.push(...toRestore);
           applyLinkedWealthDelta(toRestore, 1);
+          if (Array.isArray(state.recurringItems)) {
+            toRestore.forEach(tx => {
+              if (!tx.recurringId || !tx.recurringMonth) return;
+              const r = state.recurringItems.find(x => x.id === tx.recurringId);
+              if (r) r.lastLoggedMonth = tx.recurringMonth;
+            });
+          }
           saveState();
           maybeAutoPush(toRestore);
           renderAll();
@@ -1594,6 +1705,8 @@ create policy "own_wealth_all" on public.wealth_items
       document.getElementById('txBulkCatSelect').innerHTML = catOpts;
       document.getElementById('ruleCategory').innerHTML = catOpts;
       document.getElementById('mCat').innerHTML = catOpts;
+      const recCat = document.getElementById('recCat');
+      if (recCat) recCat.innerHTML = catOpts;
     }
 
     function renderAll() {
@@ -1708,6 +1821,7 @@ create policy "own_wealth_all" on public.wealth_items
 
       renderCategoryBudgets(budgetList, budgetPeriodLabel);
       renderInsights(period, list);
+      renderDashboardRecurring();
 
       // Recent Transactions (top 6)
       const recent = list.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
@@ -1729,6 +1843,164 @@ create policy "own_wealth_all" on public.wealth_items
       }
 
       renderCharts(list);
+    }
+
+    function currentMonthStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function logRecurringItem(id) {
+      const list = Array.isArray(state.recurringItems) ? state.recurringItems : [];
+      const item = list.find(r => r.id === id);
+      if (!item) return;
+
+      const curMonth = currentMonthStr();
+      const today = new Date();
+      const day = Math.min(28, Math.max(1, Number(item.day) || today.getDate()));
+      const txDate = `${curMonth}-${String(Math.min(day, new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate())).padStart(2, '0')}`;
+      const amount = Number(item.amount) || 0;
+      if (!(amount > 0)) return;
+
+      const newEntry = {
+        id: 'tx_rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date: txDate,
+        description: item.name,
+        amount,
+        type: item.type || 'debit',
+        category: item.category || 'Bills & Utilities',
+        isTransfer: false,
+        source: 'manual',
+        recurringId: item.id,
+        recurringMonth: curMonth
+      };
+
+      let wealthMsg = '';
+      if (item.linkedWealthId && Array.isArray(state.wealthItems)) {
+        const w = state.wealthItems.find(x => x.id === item.linkedWealthId);
+        if (w) {
+          const delta = w.kind === 'loan' ? -amount : (newEntry.type === 'debit' ? amount : -amount);
+          w.amount = Math.max(0, Math.round(((Number(w.amount) || 0) + delta) * 100) / 100);
+          newEntry.linkedWealthId = w.id;
+          newEntry.linkedWealthDelta = delta;
+          upsertWealthSupabase(w);
+          wealthMsg = w.kind === 'loan'
+            ? ` · Reduced "${w.name}" by ${formatINR(amount)}`
+            : ` · Updated "${w.name}"`;
+        }
+      }
+
+      item.lastLoggedMonth = curMonth;
+      state.transactions.push(newEntry);
+      maybeAutoPush([newEntry]);
+      state.isDemo = false;
+      saveState();
+      renderAll();
+      showToast(`Logged "${item.name}" (${formatINR(amount)})` + wealthMsg);
+    }
+
+    function renderDashboardRecurring() {
+      const card = document.getElementById('dashRecurringCard');
+      const listEl = document.getElementById('dashRecurringList');
+      if (!card || !listEl) return;
+      const items = Array.isArray(state.recurringItems) ? state.recurringItems : [];
+      const curMonth = currentMonthStr();
+      const pending = items.filter(r => r.lastLoggedMonth !== curMonth).sort((a, b) => (Number(a.day) || 1) - (Number(b.day) || 1));
+      if (pending.length === 0) {
+        card.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      card.classList.remove('hidden');
+      const pendingTotal = pending.filter(r => r.type !== 'credit').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      document.getElementById('dashRecurringSub').textContent = `${pending.length} pending for ${monthLabel(curMonth)} · ${formatINR(pendingTotal)} total`;
+      listEl.innerHTML = pending.slice(0, 6).map(r => `
+        <div class="rounded-xl bg-white border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(r.name)}</p>
+            <p class="text-[11px] text-slate-500 tabular-nums">Day ${Number(r.day) || 1} · ${formatINR(r.amount)}</p>
+          </div>
+          <button type="button" data-rec-log="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shrink-0">Log</button>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('[data-rec-log]').forEach(btn => {
+        btn.addEventListener('click', e => logRecurringItem(e.currentTarget.dataset.recLog));
+      });
+    }
+
+    function renderRecurring() {
+      const tbody = document.getElementById('recTableBody');
+      if (!tbody) return;
+      const items = Array.isArray(state.recurringItems) ? state.recurringItems : [];
+      const wealthSel = document.getElementById('recWealthLink');
+      if (wealthSel) {
+        const prev = wealthSel.value;
+        const wItems = Array.isArray(state.wealthItems) ? state.wealthItems : [];
+        wealthSel.innerHTML = `<option value="">None — just log transaction</option>` +
+          wItems.map(w => `<option value="${escapeHtml(w.id)}">${w.kind === 'loan' ? 'Loan: ' : 'Inv: '}${escapeHtml(w.name)}</option>`).join('');
+        if (prev && wItems.some(w => w.id === prev)) wealthSel.value = prev;
+      }
+
+      const monthlyOutflow = items.filter(r => r.type !== 'credit').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      document.getElementById('recTotalBadge').textContent = `${formatINR(monthlyOutflow)} / mo`;
+
+      if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-slate-400">No recurring bills, SIPs, or EMIs added yet.</td></tr>';
+        return;
+      }
+
+      const curMonth = currentMonthStr();
+      const sorted = items.slice().sort((a, b) => (Number(a.day) || 1) - (Number(b.day) || 1));
+      tbody.innerHTML = sorted.map(r => {
+        const isLogged = r.lastLoggedMonth === curMonth;
+        return `
+          <tr>
+            <td class="px-3 py-1.5">
+              <input type="text" data-rec-name="${escapeHtml(r.id)}" class="rec-name-input w-full min-w-[130px] px-2 py-1 rounded border border-transparent hover:border-slate-200 focus:border-indigo-400 bg-transparent focus:bg-white text-xs font-medium text-slate-800 focus:outline-none" value="${escapeHtml(r.name)}" title="Click to edit name" />
+            </td>
+            <td class="px-3 py-2 text-slate-500">Day ${Number(r.day) || 1}</td>
+            <td class="px-3 py-2 text-slate-500">${escapeHtml(r.category || 'Bills & Utilities')}</td>
+            <td class="px-3 py-2 text-right font-semibold tabular-nums ${r.type === 'credit' ? 'text-emerald-600' : 'text-slate-900'}">${r.type === 'credit' ? '+' : ''}${formatINR(r.amount)}</td>
+            <td class="px-3 py-2 text-center">
+              ${isLogged
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Logged</span>`
+                : `<button type="button" data-rec-log="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">Log Now</button>`}
+            </td>
+            <td class="px-2 py-2 text-right">
+              <button type="button" data-rec-del="${escapeHtml(r.id)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.rec-name-input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const id = e.currentTarget.dataset.recName;
+          const nextName = e.currentTarget.value.trim();
+          const rec = (state.recurringItems || []).find(r => r.id === id);
+          if (rec && nextName) {
+            rec.name = nextName;
+            saveState();
+            renderDashboardRecurring();
+            showToast('Updated recurring name');
+          } else if (rec) {
+            e.currentTarget.value = rec.name;
+          }
+        });
+      });
+      tbody.querySelectorAll('[data-rec-log]').forEach(btn => {
+        btn.addEventListener('click', e => logRecurringItem(e.currentTarget.dataset.recLog));
+      });
+      tbody.querySelectorAll('[data-rec-del]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const id = e.currentTarget.dataset.recDel;
+          state.recurringItems = (state.recurringItems || []).filter(r => r.id !== id);
+          saveState();
+          renderRecurring();
+          renderDashboardRecurring();
+          showToast('Recurring item removed');
+        });
+      });
     }
 
     function renderCategoryBudgets(budgetList, periodLabel) {
@@ -2113,27 +2385,70 @@ create policy "own_wealth_all" on public.wealth_items
         `).join('');
       }
 
+      const calcEmisLeft = (balance, emi, annualRate, dueDay) => {
+        const P = Number(balance) || 0;
+        const E = Number(emi) || 0;
+        const R = Number(annualRate) || 0;
+        const D = Number(dueDay) || 0;
+        if (P <= 0) return { label: 'Paid off', tone: 'text-emerald-600 font-semibold' };
+        if (E <= 0) return { label: '—', tone: 'text-slate-400' };
+        let n = 0;
+        if (R > 0) {
+          const r = (R / 100) / 12;
+          if (E <= P * r) return { label: 'EMI < interest', tone: 'text-rose-600 font-semibold' };
+          n = Math.ceil(-Math.log(1 - (P * r) / E) / Math.log(1 + r));
+        } else {
+          n = Math.ceil(P / E);
+        }
+        const now = new Date();
+        const monthsOffset = D > 0 ? (now.getDate() <= D ? n - 1 : n) : n - 1;
+        const endDate = new Date(now.getFullYear(), now.getMonth() + Math.max(0, monthsOffset), 1);
+        const endMonthLabel = endDate.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+        const yrs = Math.floor(n / 12);
+        const mos = n % 12;
+        const leftTxt = n >= 12 ? `${n} (${yrs}y ${mos}m)` : `${n} mo`;
+        return { label: `${endMonthLabel} · ${leftTxt}`, tone: 'text-slate-700 font-semibold' };
+      };
+
       const loanBody = document.getElementById('loanTableBody');
       if (loans.length === 0) {
-        loanBody.innerHTML = '<tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">No loans or dues added yet.</td></tr>';
+        loanBody.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">No loans or dues added yet.</div>';
       } else {
-        loanBody.innerHTML = loans.map(w => `
-          <tr>
-            <td class="px-3 py-2">
-              <div class="font-medium text-slate-900">${escapeHtml(w.name)}</div>
-              <div class="text-[10px] text-slate-400">${escapeHtml(w.category)}</div>
-            </td>
-            <td class="px-3 py-2 text-right">
-              <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-amt-input w-24 text-right px-2 py-1 rounded border border-slate-200 text-xs tabular-nums" value="${Number(w.amount) || 0}" />
-            </td>
-            <td class="px-3 py-2 text-right">
-              <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-emi-input w-20 text-right px-2 py-1 rounded border border-slate-200 text-xs tabular-nums" value="${Number(w.emi) || 0}" />
-            </td>
-            <td class="px-2 py-2 text-right">
-              <button type="button" data-id="${escapeHtml(w.id)}" class="wealth-del-btn p-1 text-slate-400 hover:text-rose-600" title="Remove">×</button>
-            </td>
-          </tr>
-        `).join('');
+        loanBody.innerHTML = loans.map(w => {
+          const emiInfo = calcEmisLeft(w.amount, w.emi, w.rate, w.dueDay);
+          return `
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-xs font-bold text-slate-900">${escapeHtml(w.name)}</span>
+                  <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">${escapeHtml(w.category)}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[11px] tabular-nums ${emiInfo.tone}">${escapeHtml(emiInfo.label)}</span>
+                  <button type="button" data-id="${escapeHtml(w.id)}" class="wealth-del-btn p-1 rounded text-slate-400 hover:text-rose-600" title="Remove">×</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Balance (₹)</label>
+                  <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-amt-input w-full px-2 py-1 rounded border border-slate-200 bg-white text-xs tabular-nums" value="${Number(w.amount) || 0}" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500 mb-0.5">EMI / mo (₹)</label>
+                  <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-emi-input w-full px-2 py-1 rounded border border-slate-200 bg-white text-xs tabular-nums" value="${Number(w.emi) || 0}" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Rate %</label>
+                  <input type="number" step="0.01" min="0" max="100" data-id="${escapeHtml(w.id)}" class="wealth-rate-input w-full px-2 py-1 rounded border border-slate-200 bg-white text-xs tabular-nums" value="${Number(w.rate) || ''}" placeholder="0%" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Due Day</label>
+                  <input type="number" min="1" max="31" data-id="${escapeHtml(w.id)}" class="wealth-day-input w-full px-2 py-1 rounded border border-slate-200 bg-white text-xs tabular-nums" value="${Number(w.dueDay) || ''}" placeholder="—" />
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
       document.querySelectorAll('.wealth-amt-input').forEach(inp => {
@@ -2154,6 +2469,7 @@ create policy "own_wealth_all" on public.wealth_items
           const item = state.wealthItems.find(x => x.id === e.target.dataset.id);
           if (item) {
             item.emi = Math.max(0, parseFloat(e.target.value) || 0);
+            syncLoanToRecurring(item);
             saveState();
             upsertWealthSupabase(item);
             renderDashboard();
@@ -2162,10 +2478,39 @@ create policy "own_wealth_all" on public.wealth_items
           }
         });
       });
+      document.querySelectorAll('.wealth-rate-input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const item = state.wealthItems.find(x => x.id === e.target.dataset.id);
+          if (item) {
+            item.rate = Math.max(0, Math.min(100, parseFloat(e.target.value) || 0));
+            saveState();
+            renderWealth();
+            showToast('Updated interest rate');
+          }
+        });
+      });
+      document.querySelectorAll('.wealth-day-input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const item = state.wealthItems.find(x => x.id === e.target.dataset.id);
+          if (item) {
+            const raw = parseInt(e.target.value, 10);
+            item.dueDay = raw > 0 ? Math.min(31, Math.max(1, raw)) : 0;
+            syncLoanToRecurring(item);
+            saveState();
+            renderDashboard();
+            renderWealth();
+            showToast('Updated deduction day');
+          }
+        });
+      });
       document.querySelectorAll('.wealth-del-btn').forEach(btn => {
         btn.addEventListener('click', e => {
           const id = e.currentTarget.dataset.id;
           state.wealthItems = state.wealthItems.filter(x => x.id !== id);
+          if (Array.isArray(state.recurringItems)) {
+            state.recurringItems = state.recurringItems.filter(r => !(r.linkedWealthId === id && r.autoFromLoan));
+            state.recurringItems.forEach(r => { if (r.linkedWealthId === id) r.linkedWealthId = ''; });
+          }
           saveState();
           deleteWealthSupabase(id);
           renderDashboard();
@@ -2173,6 +2518,37 @@ create policy "own_wealth_all" on public.wealth_items
           showToast('Item removed');
         });
       });
+      renderRecurring();
+      lucide.createIcons();
+    }
+
+    function syncLoanToRecurring(loan) {
+      if (!loan || loan.kind !== 'loan') return;
+      if (!Array.isArray(state.recurringItems)) state.recurringItems = [];
+      const emi = Number(loan.emi) || 0;
+      const dueDay = Number(loan.dueDay) || 0;
+      const existing = state.recurringItems.find(r => r.linkedWealthId === loan.id);
+
+      if (emi > 0 && dueDay > 0) {
+        if (existing) {
+          existing.amount = emi;
+          existing.day = dueDay;
+        } else {
+          state.recurringItems.push({
+            id: 'rec_loan_' + Date.now(),
+            name: `${loan.name} EMI`,
+            amount: emi,
+            day: dueDay,
+            type: 'debit',
+            category: 'Loan',
+            linkedWealthId: loan.id,
+            autoFromLoan: true,
+            lastLoggedMonth: ''
+          });
+        }
+      } else if (existing && existing.autoFromLoan) {
+        state.recurringItems = state.recurringItems.filter(r => r.id !== existing.id);
+      }
     }
 
     function renderUpiChips() {
@@ -3150,6 +3526,45 @@ create policy "own_wealth_all" on public.wealth_items
       document.getElementById('btnViewAllTx').addEventListener('click', () => switchTab('transactions'));
       document.getElementById('btnJumpInvestments').addEventListener('click', () => switchTab('wealth'));
       document.getElementById('btnJumpLoans').addEventListener('click', () => switchTab('wealth'));
+      document.getElementById('btnJumpRecurring').addEventListener('click', () => switchTab('wealth'));
+
+      document.getElementById('recWealthLink').addEventListener('change', e => {
+        const id = e.target.value;
+        if (!id || !Array.isArray(state.wealthItems)) return;
+        const w = state.wealthItems.find(x => x.id === id);
+        if (!w) return;
+        document.getElementById('recCat').value = w.kind === 'loan' ? 'Loan' : 'Investment';
+        document.getElementById('recType').value = 'debit';
+      });
+
+      document.getElementById('addRecurringForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('recName').value.trim();
+        const amount = parseFloat(document.getElementById('recAmount').value);
+        const day = Math.min(31, Math.max(1, parseInt(document.getElementById('recDay').value, 10) || 1));
+        const type = document.getElementById('recType').value;
+        const category = document.getElementById('recCat').value;
+        const linkedWealthId = document.getElementById('recWealthLink').value;
+        if (!name || !(amount > 0)) return;
+        if (!Array.isArray(state.recurringItems)) state.recurringItems = [];
+        state.recurringItems.push({
+          id: 'rec_' + Date.now(),
+          name,
+          amount,
+          day,
+          type,
+          category,
+          linkedWealthId: linkedWealthId || '',
+          lastLoggedMonth: ''
+        });
+        saveState();
+        e.target.reset();
+        document.getElementById('recDay').value = '5';
+        renderRecurring();
+        renderDashboardRecurring();
+        lucide.createIcons();
+        showToast(`Added recurring item: ${name}`);
+      });
       document.getElementById('addInvForm').addEventListener('submit', e => {
         e.preventDefault();
         const name = document.getElementById('invName').value.trim();
@@ -3159,6 +3574,7 @@ create policy "own_wealth_all" on public.wealth_items
         const item = { id: 'inv_' + Date.now(), kind: 'investment', name, category, amount, emi: 0 };
         if (!Array.isArray(state.wealthItems)) state.wealthItems = [];
         state.wealthItems.push(item);
+        syncLoanToRecurring(item);
         saveState();
         upsertWealthSupabase(item);
         e.target.reset();
@@ -3172,10 +3588,14 @@ create policy "own_wealth_all" on public.wealth_items
         const category = document.getElementById('loanCat').value;
         const amount = Math.max(0, parseFloat(document.getElementById('loanAmount').value) || 0);
         const emi = Math.max(0, parseFloat(document.getElementById('loanEmi').value) || 0);
+        const rate = Math.max(0, Math.min(100, parseFloat(document.getElementById('loanRate').value) || 0));
+        const rawDay = parseInt(document.getElementById('loanDueDay').value, 10);
+        const dueDay = rawDay > 0 ? Math.min(31, Math.max(1, rawDay)) : 0;
         if (!name) return;
-        const item = { id: 'loan_' + Date.now(), kind: 'loan', name, category, amount, emi };
+        const item = { id: 'loan_' + Date.now(), kind: 'loan', name, category, amount, emi, rate, dueDay };
         if (!Array.isArray(state.wealthItems)) state.wealthItems = [];
         state.wealthItems.push(item);
+        syncLoanToRecurring(item);
         saveState();
         upsertWealthSupabase(item);
         e.target.reset();
@@ -3419,6 +3839,7 @@ create policy "own_wealth_all" on public.wealth_items
           transactions: state.transactions,
           rules: state.rules,
           wealthItems: state.wealthItems || [],
+          recurringItems: state.recurringItems || [],
           budget: state.budget,
           categoryBudgets: state.categoryBudgets || {},
           openingBalance: state.openingBalance || 0,
@@ -3449,6 +3870,7 @@ create policy "own_wealth_all" on public.wealth_items
           state.transactions = data.transactions;
           if (Array.isArray(data.rules)) state.rules = data.rules;
           if (Array.isArray(data.wealthItems)) state.wealthItems = data.wealthItems;
+          if (Array.isArray(data.recurringItems)) state.recurringItems = data.recurringItems;
           if (Number(data.budget) > 0) state.budget = Number(data.budget);
           if (data.categoryBudgets && typeof data.categoryBudgets === 'object') state.categoryBudgets = data.categoryBudgets;
           if (data.openingBalance !== undefined) state.openingBalance = Number(data.openingBalance) || 0;
