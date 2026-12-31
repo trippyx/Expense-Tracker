@@ -115,10 +115,24 @@ function bindCalcEvents() {
     if (id) logRecurringItem(id);
   });
 
+  // Confirm Delete Transaction Modal
+  const delTxModal = document.getElementById('delTxConfirmModal');
+  const closeDelTxModal = () => {
+    pendingDeleteTxItems = [];
+    delTxModal.classList.add('hidden');
+  };
+  document.getElementById('btnCancelDelTx').addEventListener('click', closeDelTxModal);
+  delTxModal.addEventListener('click', e => { if (e.target === delTxModal) closeDelTxModal(); });
+  document.getElementById('btnConfirmDelTx').addEventListener('click', () => {
+    const items = pendingDeleteTxItems.slice();
+    closeDelTxModal();
+    if (items.length > 0) deleteTransactionsWithUndo(items);
+  });
+
   // Global Escape key to close any open modal
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    ['addModal', 'confirmModal', 'recLogConfirmModal', 'pdfPasswordModal', 'catBudgetModal', 'prepayModal', 'sipModal', 'installAppModal', 'mobileMoreSheet']
+    ['addModal', 'confirmModal', 'delTxConfirmModal', 'recLogConfirmModal', 'pdfPasswordModal', 'catBudgetModal', 'prepayModal', 'sipModal', 'installAppModal', 'mobileMoreSheet']
       .forEach(id => document.getElementById(id)?.classList.add('hidden'));
   });
 

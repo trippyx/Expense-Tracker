@@ -173,7 +173,7 @@ function renderTransactions() {
     btn.addEventListener('click', e => {
       const id = String(e.currentTarget.dataset.id);
       const item = state.transactions.find(x => String(x.id) === id);
-      if (item) deleteTransactionsWithUndo([item]);
+      if (item) requestDeleteTransactions([item]);
     });
   });
   lucide.createIcons();

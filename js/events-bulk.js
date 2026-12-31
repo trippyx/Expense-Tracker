@@ -55,7 +55,7 @@ function bindBulkEvents() {
 
   document.getElementById('btnBulkDelete').addEventListener('click', () => {
     const targets = state.transactions.filter(t => selectedTxIds.has(String(t.id)));
-    deleteTransactionsWithUndo(targets);
+    requestDeleteTransactions(targets);
   });
 
   // Full JSON Backup & Restore

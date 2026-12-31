@@ -35,6 +35,24 @@ function applyLinkedWealthDelta(txList, direction) {
   return adjusted;
 }
 
+let pendingDeleteTxItems = [];
+
+function requestDeleteTransactions(items) {
+  if (!items || items.length === 0) return;
+  pendingDeleteTxItems = items.slice();
+  const titleEl = document.getElementById('delTxConfirmTitle');
+  const textEl = document.getElementById('delTxConfirmText');
+  if (items.length === 1) {
+    const t = items[0];
+    titleEl.textContent = 'Delete transaction?';
+    textEl.textContent = `Delete "${t.description}" (${formatINR(t.amount)})? Any linked Loan, Investment, Goal, or Recurring status will be reverted.`;
+  } else {
+    titleEl.textContent = `Delete ${items.length} transactions?`;
+    textEl.textContent = `This will remove ${items.length} selected transactions from your ledger and Supabase, and revert any linked wealth balances.`;
+  }
+  document.getElementById('delTxConfirmModal').classList.remove('hidden');
+}
+
 function deleteTransactionsWithUndo(itemsToDelete) {
   if (!itemsToDelete || itemsToDelete.length === 0) return;
   const snapshot = itemsToDelete.map(x => ({ ...x }));
