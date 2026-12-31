@@ -345,12 +345,12 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-6">
     <!-- TAB 1: DASHBOARD -->
-    <section id="tab-dashboard" class="space-y-6">
+    <section id="tab-dashboard" class="space-y-4 sm:space-y-5">
       <!-- Top Filter Row -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
         <div>
-          <h2 class="text-xl font-bold text-slate-900">Financial Overview</h2>
-          <p class="text-sm text-slate-500">Unified view of statement uploads, manual entries, and Supabase cloud sync.</p>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Financial Overview</h2>
+          <p class="hidden sm:block text-sm text-slate-500">Unified view of statement uploads, manual entries, and Supabase cloud sync.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <label for="dashMonthFilter" class="text-xs font-medium text-slate-600">Period:</label>
@@ -411,7 +411,7 @@
 
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="card p-3.5 sm:p-5">
+        <div class="card p-3.5 sm:p-5 min-w-0">
           <div class="flex items-center justify-between gap-1">
             <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">Expenses</span>
             <span class="p-1.5 sm:p-2 rounded-lg bg-rose-50 text-rose-600 shrink-0"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></span>
@@ -420,7 +420,7 @@
           <p id="kpiExpenseMeta" class="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-500 truncate">All transactions</p>
         </div>
 
-        <div class="card p-3.5 sm:p-5">
+        <div class="card p-3.5 sm:p-5 min-w-0">
           <div class="flex items-center justify-between gap-1">
             <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">Income</span>
             <span class="p-1.5 sm:p-2 rounded-lg bg-emerald-50 text-emerald-600 shrink-0"><i data-lucide="arrow-down-left" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></span>
@@ -429,7 +429,7 @@
           <p id="kpiIncomeMeta" class="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-500 truncate">Salary &amp; credits</p>
         </div>
 
-        <div class="card p-3.5 sm:p-5">
+        <div class="card p-3.5 sm:p-5 min-w-0">
           <div class="flex items-center justify-between gap-1">
             <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">Net Cashflow</span>
             <span class="p-1.5 sm:p-2 rounded-lg bg-blue-50 text-blue-600 shrink-0"><i data-lucide="trending-up" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></span>
@@ -438,7 +438,7 @@
           <p id="kpiSavingsRate" class="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-500 truncate">Savings: —</p>
         </div>
 
-        <div class="card p-3.5 sm:p-5">
+        <div class="card p-3.5 sm:p-5 min-w-0">
           <div class="flex items-center justify-between gap-1">
             <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">Entries</span>
             <span class="p-1.5 sm:p-2 rounded-lg bg-violet-50 text-violet-600 shrink-0"><i data-lucide="layers" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></span>
@@ -448,16 +448,18 @@
         </div>
       </div>
 
+      <!-- Net Worth & Monthly Budget Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
       <!-- Compact Net Worth / Investments / Loans Strip -->
-      <div class="card p-3.5 sm:p-5 space-y-3">
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
-          <div class="col-span-2 sm:col-span-1 rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between">
-            <div>
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Net Worth</span>
-              <p id="nwTotal" class="mt-0.5 text-lg font-bold text-slate-900 tabular-nums">₹0</p>
-              <span class="text-[11px] text-slate-500">Cash + Investments − Loans</span>
+      <div class="lg:col-span-7 card p-3.5 sm:p-5 flex flex-col justify-between space-y-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+          <div class="col-span-2 sm:col-span-1 rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-1.5 min-w-0">
+            <div class="min-w-0">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block truncate">Net Worth</span>
+              <p id="nwTotal" class="mt-0.5 text-base sm:text-lg font-bold text-slate-900 tabular-nums truncate">₹0</p>
+              <span class="text-[11px] text-slate-500 block truncate">Assets − Loans</span>
             </div>
-            <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="scale" class="w-4 h-4"></i></span>
+            <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600 shrink-0"><i data-lucide="scale" class="w-4 h-4"></i></span>
           </div>
           <button type="button" id="btnJumpInvestments" class="text-left rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 p-3 flex items-center justify-between gap-1.5 transition min-w-0">
             <div class="min-w-0">
@@ -489,34 +491,37 @@
       </div>
 
       <!-- Budget Bar -->
-      <div class="card p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="text-sm font-semibold text-slate-900">Monthly Spending Budget</h3>
-            <p id="budgetSubtitle" class="text-xs text-slate-500">Compare your current expenses against your target cap.</p>
+      <div class="lg:col-span-5 card p-4 sm:p-5 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-sm font-semibold text-slate-900">Monthly Budget</h3>
+            <p id="budgetSubtitle" class="text-xs text-slate-500">Compare expenses against target cap.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <label for="budgetInput" class="text-xs font-medium text-slate-600">Target (₹):</label>
-            <input id="budgetInput" type="number" min="1000" step="1000" class="w-28 px-2.5 py-1 rounded-lg border border-slate-200 text-sm font-medium text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <button id="btnOpenCatBudgets" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap">
-              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Category Caps
-            </button>
+          <button id="btnOpenCatBudgets" type="button" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Caps
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="budgetInput" class="text-xs font-medium text-slate-600 whitespace-nowrap">Monthly Target (₹)</label>
+          <input id="budgetInput" type="number" min="1000" step="1000" class="w-32 px-2.5 py-1 rounded-lg border border-slate-200 text-sm font-semibold text-slate-900 text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" title="Monthly budget target (₹)" />
+        </div>
+        <div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="budgetBarFill" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2 text-xs text-slate-600">
+            <span id="budgetUsedLabel">₹0 spent</span>
+            <span id="budgetPctLabel" class="font-semibold">0% of budget</span>
           </div>
         </div>
-        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-          <div id="budgetBarFill" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <div class="flex items-center justify-between mt-2 text-xs text-slate-600">
-          <span id="budgetUsedLabel">₹0 spent</span>
-          <span id="budgetPctLabel" class="font-semibold">0% of budget</span>
-        </div>
-        <div id="categoryBudgetsWrap" class="hidden mt-4 pt-4 border-t border-slate-100 space-y-2.5">
+        <div id="categoryBudgetsWrap" class="hidden pt-3 border-t border-slate-100 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-slate-700">Category Caps</span>
             <span id="catBudgetPeriodNote" class="text-[11px] text-slate-400"></span>
           </div>
-          <div id="categoryBudgetsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <div id="categoryBudgetsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
+      </div>
       </div>
 
       <!-- Mobile Toggle for Charts & Insights -->
@@ -525,9 +530,9 @@
         <span id="dashAnalyticsToggleLabel" class="text-emerald-600 font-bold">Show</span>
       </button>
 
-      <div id="dashAnalyticsWrap" class="hidden md:block space-y-6">
+      <div id="dashAnalyticsWrap" class="hidden md:block space-y-5">
       <!-- Smart Insights & Top Merchants -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div class="card p-5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
@@ -554,7 +559,7 @@
           </div>
         </div>
 
-        <div class="card p-5 lg:col-span-2 flex flex-col justify-between">
+        <div class="card p-5 lg:col-span-2 flex flex-col">
           <div class="flex items-center justify-between mb-3">
             <div>
               <h3 class="text-sm font-semibold text-slate-900">Top Merchants / Payees</h3>
@@ -569,13 +574,13 @@
       </div>
 
       <!-- Charts -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div class="card p-5 lg:col-span-2">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-semibold text-slate-900">Income vs Expenses by Month</h3>
             <span class="text-xs text-slate-500">INR (₹)</span>
           </div>
-          <div class="relative h-72 w-full">
+          <div class="relative h-64 sm:h-72 w-full">
             <canvas id="cashflowChart"></canvas>
           </div>
         </div>
@@ -2039,7 +2044,7 @@ create policy "own_wealth_all" on public.wealth_items
       document.getElementById('kpiExpenses').textContent = formatINR(expenses);
       document.getElementById('kpiIncome').textContent = formatINR(income);
       document.getElementById('kpiNet').textContent = (net < 0 ? '-' : '') + formatINR(Math.abs(net));
-      document.getElementById('kpiNet').className = `mt-3 text-2xl font-bold tabular-nums ${net < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+      document.getElementById('kpiNet').className = `mt-2 sm:mt-3 text-lg sm:text-2xl font-bold tabular-nums truncate ${net < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
       document.getElementById('kpiSavingsRate').textContent = savingsRate !== null ? `Savings rate: ${savingsRate}%` : 'Savings rate: —';
 
       const stmtCount = list.filter(t => t.source === 'statement').length;
