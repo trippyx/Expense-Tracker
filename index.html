@@ -582,10 +582,17 @@
           <h2 class="text-xl font-bold text-slate-900">Transactions Ledger</h2>
           <p class="text-sm text-slate-500">Re-categorize entries, mark self-transfers, or filter by import source.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button id="btnClearDemo" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-white text-rose-600 text-xs font-medium hover:bg-rose-50">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear All
           </button>
+          <button id="btnBackupJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50" title="Download full JSON backup">
+            <i data-lucide="archive" class="w-3.5 h-3.5"></i> Backup JSON
+          </button>
+          <button id="btnRestoreJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50" title="Restore from JSON backup">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Restore
+          </button>
+          <input id="restoreJsonInput" type="file" accept=".json,application/json" class="hidden" />
           <button id="btnExportCsv2" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
           </button>
@@ -617,6 +624,20 @@
         </select>
       </div>
 
+      <!-- Bulk Actions Bar -->
+      <div id="txBulkBar" class="hidden card p-3 bg-emerald-50/70 border-emerald-200 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 text-xs font-semibold text-emerald-800">
+          <span id="txBulkCount">0 selected</span>
+          <button id="btnBulkClearSel" type="button" class="text-[11px] underline font-medium text-slate-600 hover:text-slate-900">Clear</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="txBulkCatSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          <button id="btnBulkApplyCat" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Apply Category</button>
+          <button id="btnBulkToggleTransfer" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">Toggle Transfer</button>
+          <button id="btnBulkDelete" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700">Delete Selected</button>
+        </div>
+      </div>
+
       <!-- Table -->
       <div class="card overflow-hidden">
         <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500">
@@ -624,9 +645,12 @@
           <div class="flex items-center gap-3"><button id="btnIncludeAllTx" type="button" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 underline">Include all</button><span id="txResultSum" class="font-semibold text-slate-700 tabular-nums">Net: ₹0</span></div>
         </div>
         <div class="overflow-x-auto table-scroll">
-          <table class="w-full text-sm text-left min-w-[780px]">
+          <table class="w-full text-sm text-left min-w-[820px]">
             <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
               <tr>
+                <th class="pl-4 pr-2 py-3 w-8 text-center">
+                  <input id="txSelectAll" type="checkbox" class="accent-emerald-600 w-4 h-4 cursor-pointer" title="Select all visible" />
+                </th>
                 <th class="px-4 py-3 font-semibold">Date</th>
                 <th class="px-4 py-3 font-semibold">Description / Narration</th>
                 <th class="px-4 py-3 font-semibold">Category</th>
@@ -1469,14 +1493,75 @@ create policy "own_wealth_all" on public.wealth_items
       return isNaN(n) ? 0 : n;
     }
 
-    function showToast(msg, tone = 'success') {
+    const selectedTxIds = new Set();
+
+    function showToast(msg, tone = 'success', opts = null) {
       const container = document.getElementById('toastContainer');
       const div = document.createElement('div');
       const bg = tone === 'error' ? 'bg-rose-600' : tone === 'warn' ? 'bg-amber-600' : 'bg-slate-900';
-      div.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl text-white text-xs font-medium shadow-lg flex items-center gap-2 ${bg}`;
-      div.textContent = msg;
+      div.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl text-white text-xs font-medium shadow-lg flex items-center gap-3 ${bg}`;
+      const span = document.createElement('span');
+      span.textContent = msg;
+      div.appendChild(span);
+      if (opts && opts.actionLabel && typeof opts.onAction === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = opts.actionLabel;
+        btn.className = 'px-2 py-0.5 rounded-md bg-white/20 hover:bg-white/30 text-white font-bold underline underline-offset-2';
+        btn.addEventListener('click', () => {
+          div.remove();
+          opts.onAction();
+        });
+        div.appendChild(btn);
+      }
       container.appendChild(div);
-      setTimeout(() => div.remove(), 3200);
+      setTimeout(() => div.remove(), opts && opts.onAction ? 5500 : 3200);
+    }
+
+    function updateBulkBar(visibleIds = []) {
+      const validIds = new Set(state.transactions.map(t => String(t.id)));
+      Array.from(selectedTxIds).forEach(id => { if (!validIds.has(id)) selectedTxIds.delete(id); });
+      const bar = document.getElementById('txBulkBar');
+      const countEl = document.getElementById('txBulkCount');
+      const selectAll = document.getElementById('txSelectAll');
+      if (selectedTxIds.size > 0) {
+        bar.classList.remove('hidden');
+        countEl.textContent = `${selectedTxIds.size} selected`;
+      } else {
+        bar.classList.add('hidden');
+      }
+      if (selectAll) {
+        selectAll.checked = visibleIds.length > 0 && visibleIds.every(id => selectedTxIds.has(String(id)));
+      }
+    }
+
+    function deleteTransactionsWithUndo(itemsToDelete) {
+      if (!itemsToDelete || itemsToDelete.length === 0) return;
+      const snapshot = itemsToDelete.map(x => ({ ...x }));
+      const delIds = new Set(snapshot.map(x => String(x.id)));
+      state.transactions = state.transactions.filter(x => !delIds.has(String(x.id)));
+      snapshot.forEach(x => selectedTxIds.delete(String(x.id)));
+      saveState();
+      if (sbUser && sbClient && state.sbAutoSync !== false) {
+        sbClient.from('transactions').delete().in('id', Array.from(delIds)).eq('user_id', sbUser.id).then(({ error }) => {
+          if (error) showToast(`Supabase delete failed: ${error.message}`, 'warn');
+        });
+      }
+      renderAll();
+      const label = snapshot.length === 1 ? 'Transaction deleted' : `${snapshot.length} transactions deleted`;
+      showToast(label, 'success', {
+        actionLabel: 'Undo',
+        onAction: () => {
+          const existing = new Set(state.transactions.map(x => String(x.id)));
+          const toRestore = snapshot.filter(x => !existing.has(String(x.id)));
+          if (toRestore.length === 0) return;
+          state.transactions.push(...toRestore);
+          saveState();
+          maybeAutoPush(toRestore);
+          renderAll();
+          showToast(`Restored ${toRestore.length} transaction${toRestore.length === 1 ? '' : 's'}`);
+        }
+      });
     }
 
     function sourceBadge(source) {
@@ -1489,6 +1574,7 @@ create policy "own_wealth_all" on public.wealth_items
     function populateSelects() {
       const catOpts = CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       document.getElementById('txCatFilter').innerHTML = `<option value="all">All Categories</option>` + catOpts;
+      document.getElementById('txBulkCatSelect').innerHTML = catOpts;
       document.getElementById('ruleCategory').innerHTML = catOpts;
       document.getElementById('mCat').innerHTML = catOpts;
     }
@@ -1850,14 +1936,19 @@ create policy "own_wealth_all" on public.wealth_items
 
       const tbody = document.getElementById('allTxBody');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-10 text-center text-xs text-slate-400">No matching transactions found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="px-5 py-10 text-center text-xs text-slate-400">No matching transactions found.</td></tr>`;
+        updateBulkBar([]);
         return;
       }
 
       tbody.innerHTML = filtered.map(t => {
         const opts = CATEGORIES.map(c => `<option value="${escapeHtml(c)}" ${c === t.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+        const isChecked = selectedTxIds.has(String(t.id));
         return `
           <tr class="hover:bg-slate-50/80">
+            <td class="pl-4 pr-2 py-3 text-center">
+              <input type="checkbox" data-id="${escapeHtml(t.id)}" class="tx-select-cb accent-emerald-600 w-4 h-4 cursor-pointer" ${isChecked ? 'checked' : ''} />
+            </td>
             <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${formatDateShort(t.date)}</td>
             <td class="px-4 py-3 text-xs font-medium text-slate-900 min-w-[240px] max-w-md whitespace-normal break-words leading-snug" title="${escapeHtml(t.description)}">${escapeHtml(t.description)}</td>
             <td class="px-4 py-3">
@@ -1927,18 +2018,23 @@ create policy "own_wealth_all" on public.wealth_items
         });
       });
 
+      const visibleIds = filtered.map(t => String(t.id));
+      updateBulkBar(visibleIds);
+
+      tbody.querySelectorAll('.tx-select-cb').forEach(cb => {
+        cb.addEventListener('change', e => {
+          const id = String(e.target.dataset.id);
+          if (e.target.checked) selectedTxIds.add(id);
+          else selectedTxIds.delete(id);
+          updateBulkBar(visibleIds);
+        });
+      });
+
       tbody.querySelectorAll('.tx-del-btn').forEach(btn => {
         btn.addEventListener('click', e => {
-          const id = e.currentTarget.dataset.id;
-          state.transactions = state.transactions.filter(x => x.id !== id);
-          saveState();
-          if (sbUser && sbClient && state.sbAutoSync !== false) {
-            sbClient.from('transactions').delete().eq('id', String(id)).eq('user_id', sbUser.id).then(({ error }) => {
-              if (error) showToast(`Supabase delete failed: ${error.message}`, 'warn');
-            });
-          }
-          renderAll();
-          showToast('Transaction deleted');
+          const id = String(e.currentTarget.dataset.id);
+          const item = state.transactions.find(x => String(x.id) === id);
+          if (item) deleteTransactionsWithUndo([item]);
         });
       });
       lucide.createIcons();
@@ -3238,6 +3334,123 @@ create policy "own_wealth_all" on public.wealth_items
 
       document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
       document.getElementById('btnExportCsv2').addEventListener('click', exportCsv);
+
+      // Bulk Actions & Select All
+      document.getElementById('txSelectAll').addEventListener('change', e => {
+        const checked = e.target.checked;
+        document.querySelectorAll('#allTxBody .tx-select-cb').forEach(cb => {
+          cb.checked = checked;
+          const id = String(cb.dataset.id);
+          if (checked) selectedTxIds.add(id);
+          else selectedTxIds.delete(id);
+        });
+        updateBulkBar(Array.from(document.querySelectorAll('#allTxBody .tx-select-cb')).map(cb => String(cb.dataset.id)));
+      });
+
+      document.getElementById('btnBulkClearSel').addEventListener('click', () => {
+        selectedTxIds.clear();
+        renderTransactions();
+      });
+
+      document.getElementById('btnBulkApplyCat').addEventListener('click', () => {
+        if (selectedTxIds.size === 0) return;
+        const cat = document.getElementById('txBulkCatSelect').value;
+        const changed = [];
+        state.transactions.forEach(t => {
+          if (selectedTxIds.has(String(t.id))) {
+            t.category = cat;
+            changed.push(t);
+          }
+        });
+        saveState();
+        if (changed.length > 0 && sbUser && sbClient && state.sbAutoSync !== false) {
+          sbClient.from('transactions').update({ category: cat }).in('id', changed.map(x => String(x.id))).eq('user_id', sbUser.id).then(({ error }) => {
+            if (error) showToast(`Supabase bulk update failed: ${error.message}`, 'warn');
+          });
+        }
+        renderAll();
+        showToast(`Updated category to ${cat} for ${changed.length} transaction${changed.length === 1 ? '' : 's'}`);
+      });
+
+      document.getElementById('btnBulkToggleTransfer').addEventListener('click', () => {
+        if (selectedTxIds.size === 0) return;
+        const targets = state.transactions.filter(t => selectedTxIds.has(String(t.id)));
+        if (targets.length === 0) return;
+        const allCurrentlyTransfer = targets.every(t => Boolean(t.isTransfer));
+        const nextVal = !allCurrentlyTransfer;
+        targets.forEach(t => { t.isTransfer = nextVal; });
+        saveState();
+        if (sbUser && sbClient && state.sbAutoSync !== false) {
+          sbClient.from('transactions').update({ is_transfer: nextVal }).in('id', targets.map(x => String(x.id))).eq('user_id', sbUser.id).then(({ error }) => {
+            if (error) showToast(`Supabase bulk update failed: ${error.message}`, 'warn');
+          });
+        }
+        renderAll();
+        showToast(`${nextVal ? 'Excluded' : 'Included'} ${targets.length} transaction${targets.length === 1 ? '' : 's'} as transfer`);
+      });
+
+      document.getElementById('btnBulkDelete').addEventListener('click', () => {
+        const targets = state.transactions.filter(t => selectedTxIds.has(String(t.id)));
+        deleteTransactionsWithUndo(targets);
+      });
+
+      // Full JSON Backup & Restore
+      document.getElementById('btnBackupJson').addEventListener('click', () => {
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          transactions: state.transactions,
+          rules: state.rules,
+          wealthItems: state.wealthItems || [],
+          budget: state.budget,
+          categoryBudgets: state.categoryBudgets || {},
+          openingBalance: state.openingBalance || 0,
+          balanceAsOfDate: state.balanceAsOfDate || ''
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `rupeeflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Full JSON backup downloaded');
+      });
+
+      const restoreInput = document.getElementById('restoreJsonInput');
+      document.getElementById('btnRestoreJson').addEventListener('click', () => restoreInput.click());
+      restoreInput.addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!data || !Array.isArray(data.transactions)) {
+            showToast('Invalid backup file', 'error');
+            return;
+          }
+          state.transactions = data.transactions;
+          if (Array.isArray(data.rules)) state.rules = data.rules;
+          if (Array.isArray(data.wealthItems)) state.wealthItems = data.wealthItems;
+          if (Number(data.budget) > 0) state.budget = Number(data.budget);
+          if (data.categoryBudgets && typeof data.categoryBudgets === 'object') state.categoryBudgets = data.categoryBudgets;
+          if (data.openingBalance !== undefined) state.openingBalance = Number(data.openingBalance) || 0;
+          if (typeof data.balanceAsOfDate === 'string') state.balanceAsOfDate = data.balanceAsOfDate;
+          state.isDemo = false;
+          selectedTxIds.clear();
+          saveState();
+          renderAll();
+          if (sbUser && sbClient && state.sbAutoSync !== false) {
+            maybeAutoPush(state.transactions);
+            (state.wealthItems || []).forEach(w => upsertWealthSupabase(w));
+          }
+          showToast(`Restored ${state.transactions.length} transactions from backup`);
+        } catch (err) {
+          showToast('Could not read JSON backup file', 'error');
+        } finally {
+          restoreInput.value = '';
+        }
+      });
 
       // Add Manual Modal
       const updateInvPreview = () => {
