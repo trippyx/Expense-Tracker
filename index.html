@@ -461,9 +461,12 @@
             <h3 class="text-sm font-semibold text-slate-900">Monthly Spending Budget</h3>
             <p id="budgetSubtitle" class="text-xs text-slate-500">Compare your current expenses against your target cap.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <label for="budgetInput" class="text-xs font-medium text-slate-600">Target (₹):</label>
             <input id="budgetInput" type="number" min="1000" step="1000" class="w-28 px-2.5 py-1 rounded-lg border border-slate-200 text-sm font-medium text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button id="btnOpenCatBudgets" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Category Caps
+            </button>
           </div>
         </div>
         <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
@@ -472,6 +475,55 @@
         <div class="flex items-center justify-between mt-2 text-xs text-slate-600">
           <span id="budgetUsedLabel">₹0 spent</span>
           <span id="budgetPctLabel" class="font-semibold">0% of budget</span>
+        </div>
+        <div id="categoryBudgetsWrap" class="hidden mt-4 pt-4 border-t border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700">Category Caps</span>
+            <span id="catBudgetPeriodNote" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div id="categoryBudgetsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Smart Insights & Top Merchants -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-emerald-500"></i> Smart Insights
+            </h3>
+            <span id="insightPeriodLabel" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
+            <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+              <span class="text-[11px] font-medium text-slate-500">vs Previous Month</span>
+              <p id="insightMomValue" class="mt-0.5 text-sm font-bold text-slate-900">—</p>
+              <p id="insightMomSub" class="text-[11px] text-slate-500">Add 2+ months to compare</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+              <span class="text-[11px] font-medium text-slate-500">Daily Avg Spend</span>
+              <p id="insightDailyAvg" class="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">₹0/day</p>
+              <p id="insightProjected" class="text-[11px] text-slate-500">—</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+              <span class="text-[11px] font-medium text-slate-500">Top Spend Category</span>
+              <p id="insightTopCat" class="mt-0.5 text-sm font-bold text-slate-900">—</p>
+              <p id="insightTopCatAmt" class="text-[11px] text-slate-500">—</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-5 lg:col-span-2 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">Top Merchants / Payees</h3>
+              <p class="text-xs text-slate-500">Where most of your spending went in this period</p>
+            </div>
+            <span class="text-[11px] text-slate-400">Top 5</span>
+          </div>
+          <div id="topMerchantsList" class="space-y-2.5">
+            <p class="text-xs text-slate-400 py-6 text-center">No expense transactions in this period.</p>
+          </div>
         </div>
       </div>
 
@@ -1077,6 +1129,28 @@ create policy "own_wealth_all" on public.wealth_items
     </div>
   </div>
 
+  <!-- Category Budgets Modal -->
+  <div id="catBudgetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Category Monthly Caps</h3>
+          <p class="text-[11px] text-slate-500">Leave blank or 0 for categories without a limit.</p>
+        </div>
+        <button id="btnCloseCatBudgetModal" type="button" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="catBudgetForm" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+        <div id="catBudgetInputs" class="space-y-2"></div>
+      </form>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 shrink-0">
+        <button type="button" id="btnCancelCatBudgetModal" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button type="submit" form="catBudgetForm" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Save Caps</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Install App Modal -->
   <div id="installAppModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-4">
@@ -1273,6 +1347,7 @@ create policy "own_wealth_all" on public.wealth_items
         rules: DEFAULT_RULES.slice(),
         wealthItems: [],
         budget: 45000,
+        categoryBudgets: {},
         duplicatesSkipped: 0,
         isDemo: false,
         sheetUrl: '',
@@ -1509,12 +1584,16 @@ create policy "own_wealth_all" on public.wealth_items
       document.getElementById('budgetInput').value = state.budget;
       let budgetExpense = expenses;
       let budgetSub = 'Selected period expenses vs monthly cap.';
+      let budgetList = list;
+      let budgetPeriodLabel = period === 'all' ? 'All Months' : monthLabel(period);
       if (period === 'all' && state.transactions.length > 0) {
         const latestM = Array.from(new Set(state.transactions.map(t => monthKey(t.date)).filter(Boolean))).sort().pop();
-        budgetExpense = state.transactions
-          .filter(t => monthKey(t.date) === latestM && t.type === 'debit' && !t.isTransfer)
+        budgetList = state.transactions.filter(t => monthKey(t.date) === latestM);
+        budgetExpense = budgetList
+          .filter(t => t.type === 'debit' && !t.isTransfer)
           .reduce((s, t) => s + t.amount, 0);
         budgetSub = `Showing latest month (${monthLabel(latestM)}) against your monthly budget.`;
+        budgetPeriodLabel = monthLabel(latestM);
       }
       const pct = state.budget > 0 ? Math.round((budgetExpense / state.budget) * 100) : 0;
       const barFill = document.getElementById('budgetBarFill');
@@ -1523,6 +1602,9 @@ create policy "own_wealth_all" on public.wealth_items
       document.getElementById('budgetSubtitle').textContent = budgetSub;
       document.getElementById('budgetUsedLabel').textContent = `${formatINR(budgetExpense)} spent of ${formatINR(state.budget)}`;
       document.getElementById('budgetPctLabel').textContent = `${pct}% of budget`;
+
+      renderCategoryBudgets(budgetList, budgetPeriodLabel);
+      renderInsights(period, list);
 
       // Recent Transactions (top 6)
       const recent = list.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
@@ -1544,6 +1626,135 @@ create policy "own_wealth_all" on public.wealth_items
       }
 
       renderCharts(list);
+    }
+
+    function renderCategoryBudgets(budgetList, periodLabel) {
+      const caps = state.categoryBudgets && typeof state.categoryBudgets === 'object' ? state.categoryBudgets : {};
+      const activeEntries = Object.entries(caps).filter(([, cap]) => Number(cap) > 0);
+      const wrap = document.getElementById('categoryBudgetsWrap');
+      const container = document.getElementById('categoryBudgetsList');
+      if (activeEntries.length === 0) {
+        wrap.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      document.getElementById('catBudgetPeriodNote').textContent = periodLabel || '';
+      const spendMap = {};
+      budgetList.filter(t => t.type === 'debit' && !t.isTransfer).forEach(t => {
+        const c = t.category || 'Other';
+        spendMap[c] = (spendMap[c] || 0) + t.amount;
+      });
+      container.innerHTML = activeEntries.map(([cat, cap]) => {
+        const capNum = Number(cap);
+        const spent = spendMap[cat] || 0;
+        const pct = capNum > 0 ? Math.round((spent / capNum) * 100) : 0;
+        const barColor = pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500';
+        const txtColor = pct >= 100 ? 'text-rose-600' : pct >= 80 ? 'text-amber-600' : 'text-slate-600';
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-100 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-slate-800 truncate">${escapeHtml(cat)}</span>
+              <span class="font-semibold tabular-nums ${txtColor}">${pct}%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${Math.min(pct, 100)}%"></div>
+            </div>
+            <div class="text-[11px] text-slate-500 tabular-nums">${formatINR(spent)} / ${formatINR(capNum)}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderInsights(period, list) {
+      const debits = list.filter(t => t.type === 'debit' && !t.isTransfer);
+      const totalSpend = debits.reduce((s, t) => s + t.amount, 0);
+
+      // Month-over-Month comparison
+      const allMonths = Array.from(new Set(state.transactions.map(t => monthKey(t.date)).filter(Boolean))).sort();
+      const targetMonth = period === 'all' ? allMonths[allMonths.length - 1] : period;
+      document.getElementById('insightPeriodLabel').textContent = period === 'all' ? 'All Months' : monthLabel(period);
+
+      const momValEl = document.getElementById('insightMomValue');
+      const momSubEl = document.getElementById('insightMomSub');
+      const targetIdx = targetMonth ? allMonths.indexOf(targetMonth) : -1;
+      if (targetIdx > 0) {
+        const prevMonth = allMonths[targetIdx - 1];
+        const curSum = state.transactions.filter(t => monthKey(t.date) === targetMonth && t.type === 'debit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0);
+        const prevSum = state.transactions.filter(t => monthKey(t.date) === prevMonth && t.type === 'debit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0);
+        if (prevSum > 0) {
+          const diffPct = Math.round(((curSum - prevSum) / prevSum) * 100);
+          const sign = diffPct > 0 ? '+' : '';
+          momValEl.textContent = `${sign}${diffPct}%`;
+          momValEl.className = `mt-0.5 text-sm font-bold ${diffPct > 0 ? 'text-rose-600' : 'text-emerald-600'}`;
+          momSubEl.textContent = `${formatINR(curSum)} vs ${formatINR(prevSum)} in ${monthLabel(prevMonth)}`;
+        } else {
+          momValEl.textContent = '—';
+          momValEl.className = 'mt-0.5 text-sm font-bold text-slate-900';
+          momSubEl.textContent = `No expenses in ${monthLabel(prevMonth)}`;
+        }
+      } else {
+        momValEl.textContent = '—';
+        momValEl.className = 'mt-0.5 text-sm font-bold text-slate-900';
+        momSubEl.textContent = 'Add 2+ months to compare';
+      }
+
+      // Daily Average & Projection
+      const uniqueDays = new Set(debits.map(t => t.date).filter(Boolean)).size;
+      const dailyAvg = uniqueDays > 0 ? totalSpend / uniqueDays : 0;
+      document.getElementById('insightDailyAvg').textContent = `${formatINR(dailyAvg)}/day`;
+      if (period !== 'all' && /^\d{4}-\d{2}$/.test(period) && dailyAvg > 0) {
+        const [yr, mo] = period.split('-').map(Number);
+        const daysInMonth = new Date(yr, mo, 0).getDate();
+        document.getElementById('insightProjected').textContent = `Est. ${daysInMonth}-day pace: ${formatINR(dailyAvg * daysInMonth)}`;
+      } else {
+        document.getElementById('insightProjected').textContent = uniqueDays > 0 ? `Across ${uniqueDays} active spend day${uniqueDays === 1 ? '' : 's'}` : 'No expenses yet';
+      }
+
+      // Top Spend Category
+      const catTotals = {};
+      debits.forEach(t => {
+        const c = t.category || 'Other';
+        catTotals[c] = (catTotals[c] || 0) + t.amount;
+      });
+      const topCat = Object.entries(catTotals).sort((a, b) => b[1] - a[1])[0];
+      if (topCat) {
+        const share = totalSpend > 0 ? Math.round((topCat[1] / totalSpend) * 100) : 0;
+        document.getElementById('insightTopCat').textContent = topCat[0];
+        document.getElementById('insightTopCatAmt').textContent = `${formatINR(topCat[1])} (${share}% of spend)`;
+      } else {
+        document.getElementById('insightTopCat').textContent = '—';
+        document.getElementById('insightTopCatAmt').textContent = 'No expenses yet';
+      }
+
+      // Top 5 Merchants / Descriptions
+      const merchantMap = {};
+      debits.forEach(t => {
+        const raw = (t.description || 'Unknown').trim();
+        const key = raw.length > 34 ? raw.slice(0, 34) + '…' : raw;
+        if (!merchantMap[key]) merchantMap[key] = { total: 0, count: 0 };
+        merchantMap[key].total += t.amount;
+        merchantMap[key].count += 1;
+      });
+      const topMerchants = Object.entries(merchantMap).sort((a, b) => b[1].total - a[1].total).slice(0, 5);
+      const merchEl = document.getElementById('topMerchantsList');
+      if (topMerchants.length === 0) {
+        merchEl.innerHTML = '<p class="text-xs text-slate-400 py-6 text-center">No expense transactions in this period.</p>';
+      } else {
+        const maxAmt = topMerchants[0][1].total || 1;
+        merchEl.innerHTML = topMerchants.map(([name, info]) => {
+          const w = Math.max(6, Math.round((info.total / maxAmt) * 100));
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-medium text-slate-800 truncate">${escapeHtml(name)} <span class="text-[11px] text-slate-400">(${info.count}×)</span></span>
+                <span class="font-semibold text-slate-900 tabular-nums shrink-0">${formatINR(info.total)}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: ${w}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
     }
 
     function renderCharts(list) {
@@ -2933,6 +3144,37 @@ create policy "own_wealth_all" on public.wealth_items
           saveState();
           renderDashboard();
         }
+      });
+
+      // Category Budgets Modal
+      const catBudgetModal = document.getElementById('catBudgetModal');
+      const closeCatBudgetModal = () => catBudgetModal.classList.add('hidden');
+      document.getElementById('btnOpenCatBudgets').addEventListener('click', () => {
+        const caps = state.categoryBudgets && typeof state.categoryBudgets === 'object' ? state.categoryBudgets : {};
+        const expCats = CATEGORIES.filter(c => !['Opening Balance', 'Income / Salary', 'Refund / Cashback', 'Transfer / CC Bill'].includes(c));
+        document.getElementById('catBudgetInputs').innerHTML = expCats.map(c => `
+          <div class="flex items-center justify-between gap-3">
+            <label class="text-xs font-medium text-slate-700 truncate">${escapeHtml(c)}</label>
+            <input type="number" min="0" step="500" data-cat="${escapeHtml(c)}" value="${caps[c] ? Number(caps[c]) : ''}" placeholder="No limit" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        `).join('');
+        catBudgetModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseCatBudgetModal').addEventListener('click', closeCatBudgetModal);
+      document.getElementById('btnCancelCatBudgetModal').addEventListener('click', closeCatBudgetModal);
+      catBudgetModal.addEventListener('click', e => { if (e.target === catBudgetModal) closeCatBudgetModal(); });
+      document.getElementById('catBudgetForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const nextCaps = {};
+        document.querySelectorAll('#catBudgetInputs input[data-cat]').forEach(inp => {
+          const val = parseFloat(inp.value);
+          if (val > 0) nextCaps[inp.dataset.cat] = val;
+        });
+        state.categoryBudgets = nextCaps;
+        saveState();
+        closeCatBudgetModal();
+        renderDashboard();
+        showToast('Category caps saved');
       });
 
       // Transactions filters
