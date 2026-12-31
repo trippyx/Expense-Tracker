@@ -596,7 +596,8 @@
             View all <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
           </button>
         </div>
-        <div class="overflow-x-auto table-scroll">
+        <div id="allTxMobileList" class="md:hidden divide-y divide-slate-100"></div>
+        <div class="hidden md:block overflow-x-auto table-scroll">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
               <tr>
@@ -641,25 +642,34 @@
       </div>
 
       <!-- Filters -->
-      <div class="card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div class="lg:col-span-2 relative">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="txSearch" type="text" placeholder="Search merchant, narration, account..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <div class="card p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="lg:col-span-2 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="txSearch" type="text" placeholder="Search merchant, narration, #tag..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <select id="txCatFilter" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All Categories</option>
+          </select>
+          <select id="txSourceFilter" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All Sources</option>
+            <option value="statement">Bank Statement</option>
+            <option value="manual">Manual</option>
+          </select>
+          <select id="txTypeFilter" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All Types</option>
+            <option value="debit">Expenses (Debit)</option>
+            <option value="credit">Income (Credit)</option>
+            <option value="transfer">Transfers (Excluded)</option>
+          </select>
         </div>
-        <select id="txCatFilter" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <option value="all">All Categories</option>
-        </select>
-        <select id="txSourceFilter" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <option value="all">All Sources</option>
-          <option value="statement">Bank Statement</option>
-          <option value="manual">Manual</option>
-        </select>
-        <select id="txTypeFilter" class="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <option value="all">All Types</option>
-          <option value="debit">Expenses (Debit)</option>
-          <option value="credit">Income (Credit)</option>
-          <option value="transfer">Transfers (Excluded)</option>
-        </select>
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+          <span class="text-[11px] font-semibold text-slate-500">Date range:</span>
+          <input id="txDateFrom" type="date" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" title="From date" />
+          <span class="text-xs text-slate-400">to</span>
+          <input id="txDateTo" type="date" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" title="To date" />
+          <button id="btnClearTxDates" type="button" class="hidden text-[11px] font-semibold text-emerald-600 hover:underline">Clear dates</button>
+        </div>
       </div>
 
       <!-- Quick #Tag Filter Chips -->
@@ -685,7 +695,8 @@
           <span id="txResultCount">Showing 0 transactions</span>
           <div class="flex items-center gap-3"><button id="btnIncludeAllTx" type="button" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 underline">Include all</button><span id="txResultSum" class="font-semibold text-slate-700 tabular-nums">Net: ₹0</span></div>
         </div>
-        <div class="overflow-x-auto table-scroll">
+        <div id="allTxMobileList" class="md:hidden divide-y divide-slate-100"></div>
+        <div class="hidden md:block overflow-x-auto table-scroll">
           <table class="w-full text-sm text-left min-w-[820px]">
             <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
               <tr>
@@ -754,7 +765,8 @@
             <button type="submit" class="sm:col-span-1 px-2 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 flex items-center justify-center" title="Add investment">+</button>
           </form>
 
-          <div class="overflow-x-auto table-scroll">
+          <div id="allTxMobileList" class="md:hidden divide-y divide-slate-100"></div>
+        <div class="hidden md:block overflow-x-auto table-scroll">
             <table class="w-full text-xs text-left">
               <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
                 <tr>
@@ -881,7 +893,8 @@
           </div>
         </form>
 
-        <div class="overflow-x-auto table-scroll">
+        <div id="allTxMobileList" class="md:hidden divide-y divide-slate-100"></div>
+        <div class="hidden md:block overflow-x-auto table-scroll">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
               <tr>
@@ -1231,7 +1244,8 @@ create policy "own_wealth_all" on public.wealth_items
       </div>
 
       <div class="card overflow-hidden">
-        <div class="overflow-x-auto table-scroll">
+        <div id="allTxMobileList" class="md:hidden divide-y divide-slate-100"></div>
+        <div class="hidden md:block overflow-x-auto table-scroll">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
               <tr>
@@ -2660,6 +2674,10 @@ create policy "own_wealth_all" on public.wealth_items
       const cat = document.getElementById('txCatFilter').value;
       const src = document.getElementById('txSourceFilter').value;
       const typ = document.getElementById('txTypeFilter').value;
+      const dFrom = document.getElementById('txDateFrom') ? document.getElementById('txDateFrom').value : '';
+      const dTo = document.getElementById('txDateTo') ? document.getElementById('txDateTo').value : '';
+      const clearDatesBtn = document.getElementById('btnClearTxDates');
+      if (clearDatesBtn) clearDatesBtn.classList.toggle('hidden', !dFrom && !dTo);
 
       const filtered = state.transactions
         .filter(t => {
@@ -2669,6 +2687,8 @@ create policy "own_wealth_all" on public.wealth_items
           if (typ === 'debit' && (t.type !== 'debit' || t.isTransfer)) return false;
           if (typ === 'credit' && (t.type !== 'credit' || t.isTransfer)) return false;
           if (typ === 'transfer' && !t.isTransfer) return false;
+          if (dFrom && t.date < dFrom) return false;
+          if (dTo && t.date > dTo) return false;
           return true;
         })
         .sort((a, b) => b.date.localeCompare(a.date));
@@ -2681,10 +2701,39 @@ create policy "own_wealth_all" on public.wealth_items
       document.getElementById('txResultSum').textContent = `Net: ${net < 0 ? '-' : ''}${formatINR(Math.abs(net))}`;
 
       const tbody = document.getElementById('allTxBody');
+      const mobileList = document.getElementById('allTxMobileList');
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="px-5 py-10 text-center text-xs text-slate-400">No matching transactions found.</td></tr>`;
+        if (mobileList) mobileList.innerHTML = `<div class="px-5 py-10 text-center text-xs text-slate-400">No matching transactions found.</div>`;
         updateBulkBar([]);
         return;
+      }
+
+      if (mobileList) {
+        mobileList.innerHTML = filtered.map(t => {
+          const isChecked = selectedTxIds.has(String(t.id));
+          return `
+            <div class="p-3.5 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <input type="checkbox" data-id="${escapeHtml(t.id)}" class="tx-select-cb mt-0.5 accent-emerald-600 w-4 h-4 shrink-0 cursor-pointer" ${isChecked ? 'checked' : ''} />
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-slate-900 break-words leading-snug">${escapeHtml(t.description)}</p>
+                    ${t.note ? `<p class="text-[11px] text-emerald-700 mt-0.5 break-words">${escapeHtml(t.note)}</p>` : ''}
+                    <p class="text-[11px] text-slate-500 mt-0.5">${formatDateShort(t.date)} · ${escapeHtml(t.category)}${t.isTransfer ? ' · <span class="text-slate-400">Transfer</span>' : ''}</p>
+                  </div>
+                </div>
+                <span class="text-xs font-bold tabular-nums shrink-0 ${t.isTransfer ? 'text-slate-400 line-through' : t.type === 'credit' ? 'text-emerald-600' : 'text-slate-900'}">
+                  ${t.type === 'credit' ? '+' : '-'}${formatINR(t.amount)}
+                </span>
+              </div>
+              <div class="flex items-center justify-end gap-2 pl-6">
+                <button type="button" data-id="${escapeHtml(t.id)}" class="tx-dup-btn px-2 py-1 rounded-md border border-slate-200 text-[11px] font-medium text-slate-600">Dup</button>
+                <button type="button" data-id="${escapeHtml(t.id)}" class="tx-edit-btn px-2 py-1 rounded-md border border-slate-200 text-[11px] font-medium text-emerald-700">Edit</button>
+                <button type="button" data-id="${escapeHtml(t.id)}" class="tx-del-btn px-2 py-1 rounded-md border border-rose-200 text-[11px] font-medium text-rose-600">Del</button>
+              </div>
+            </div>`;
+        }).join('');
       }
 
       tbody.innerHTML = filtered.map(t => {
@@ -2763,14 +2812,14 @@ create policy "own_wealth_all" on public.wealth_items
         });
       });
 
-      tbody.querySelectorAll('.tx-dup-btn').forEach(btn => {
+      document.querySelectorAll('#allTxBody .tx-dup-btn, #allTxMobileList .tx-dup-btn').forEach(btn => {
         btn.addEventListener('click', e => {
           const id = e.currentTarget.dataset.id;
           if (typeof window.openDuplicateTxModal === 'function') window.openDuplicateTxModal(id);
         });
       });
 
-      tbody.querySelectorAll('.tx-edit-btn').forEach(btn => {
+      document.querySelectorAll('#allTxBody .tx-edit-btn, #allTxMobileList .tx-edit-btn').forEach(btn => {
         btn.addEventListener('click', e => {
           const id = e.currentTarget.dataset.id;
           if (typeof window.openEditTxModal === 'function') window.openEditTxModal(id);
@@ -2780,16 +2829,17 @@ create policy "own_wealth_all" on public.wealth_items
       const visibleIds = filtered.map(t => String(t.id));
       updateBulkBar(visibleIds);
 
-      tbody.querySelectorAll('.tx-select-cb').forEach(cb => {
+      document.querySelectorAll('#allTxBody .tx-select-cb, #allTxMobileList .tx-select-cb').forEach(cb => {
         cb.addEventListener('change', e => {
           const id = String(e.target.dataset.id);
           if (e.target.checked) selectedTxIds.add(id);
           else selectedTxIds.delete(id);
+          document.querySelectorAll(`.tx-select-cb[data-id="${CSS.escape(id)}"]`).forEach(el => { el.checked = e.target.checked; });
           updateBulkBar(visibleIds);
         });
       });
 
-      tbody.querySelectorAll('.tx-del-btn').forEach(btn => {
+      document.querySelectorAll('#allTxBody .tx-del-btn, #allTxMobileList .tx-del-btn').forEach(btn => {
         btn.addEventListener('click', e => {
           const id = String(e.currentTarget.dataset.id);
           const item = state.transactions.find(x => String(x.id) === id);
@@ -4447,9 +4497,14 @@ create policy "own_wealth_all" on public.wealth_items
       });
 
       // Transactions filters
-      ['txSearch', 'txCatFilter', 'txSourceFilter', 'txTypeFilter'].forEach(id => {
+      ['txSearch', 'txCatFilter', 'txSourceFilter', 'txTypeFilter', 'txDateFrom', 'txDateTo'].forEach(id => {
         document.getElementById(id).addEventListener('input', renderTransactions);
         document.getElementById(id).addEventListener('change', renderTransactions);
+      });
+      document.getElementById('btnClearTxDates').addEventListener('click', () => {
+        document.getElementById('txDateFrom').value = '';
+        document.getElementById('txDateTo').value = '';
+        renderTransactions();
       });
 
       // Export buttons
