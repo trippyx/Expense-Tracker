@@ -69,6 +69,25 @@ function logRecurringItem(id) {
   showToast(`Logged "${item.name}" (${formatINR(amount)})` + wealthMsg);
 }
 
+function summarizeRecurringBuckets(list) {
+  const wItems = Array.isArray(state.wealthItems) ? state.wealthItems : [];
+  let inv = 0;
+  let loan = 0;
+  let bill = 0;
+  list.filter(r => r.type !== 'credit').forEach(r => {
+    const amt = Number(r.amount) || 0;
+    const linked = r.linkedWealthId ? wItems.find(w => w.id === r.linkedWealthId) : null;
+    if ((linked && linked.kind === 'investment') || r.category === 'Investment') {
+      inv += amt;
+    } else if ((linked && linked.kind === 'loan') || r.category === 'Loan') {
+      loan += amt;
+    } else {
+      bill += amt;
+    }
+  });
+  return { inv, loan, bill, total: inv + loan + bill };
+}
+
 function renderDashboardRecurring() {
   const card = document.getElementById('dashRecurringCard');
   const listEl = document.getElementById('dashRecurringList');
@@ -82,27 +101,12 @@ function renderDashboardRecurring() {
     return;
   }
   card.classList.remove('hidden');
-  const wItems = Array.isArray(state.wealthItems) ? state.wealthItems : [];
-  let invTotal = 0;
-  let loanTotal = 0;
-  let billTotal = 0;
-  pending.filter(r => r.type !== 'credit').forEach(r => {
-    const amt = Number(r.amount) || 0;
-    const linked = r.linkedWealthId ? wItems.find(w => w.id === r.linkedWealthId) : null;
-    if ((linked && linked.kind === 'investment') || r.category === 'Investment') {
-      invTotal += amt;
-    } else if ((linked && linked.kind === 'loan') || r.category === 'Loan') {
-      loanTotal += amt;
-    } else {
-      billTotal += amt;
-    }
-  });
-  const pendingTotal = invTotal + loanTotal + billTotal;
+  const { inv, loan, bill, total } = summarizeRecurringBuckets(pending);
   const subParts = [`${pending.length} pending`];
-  if (invTotal > 0) subParts.push(`Inv ${formatINR(invTotal)}`);
-  if (loanTotal > 0) subParts.push(`Loans ${formatINR(loanTotal)}`);
-  if (billTotal > 0) subParts.push(`Bills ${formatINR(billTotal)}`);
-  subParts.push(`Total ${formatINR(pendingTotal)}`);
+  if (inv > 0) subParts.push(`Inv ${formatINR(inv)}`);
+  if (loan > 0) subParts.push(`Loans ${formatINR(loan)}`);
+  if (bill > 0) subParts.push(`Bills ${formatINR(bill)}`);
+  subParts.push(`Total ${formatINR(total)}`);
   document.getElementById('dashRecurringSub').textContent = subParts.join(' · ');
   const todayDay = new Date().getDate();
   listEl.innerHTML = pending.slice(0, 6).map(r => {
@@ -139,8 +143,17 @@ function renderRecurring() {
     if (prev && wItems.some(w => w.id === prev)) wealthSel.value = prev;
   }
 
-  const monthlyOutflow = items.filter(r => r.type !== 'credit').reduce((s, r) => s + (Number(r.amount) || 0), 0);
-  document.getElementById('recTotalBadge').textContent = `${formatINR(monthlyOutflow)} / mo`;
+  const { inv, loan, bill, total } = summarizeRecurringBuckets(items);
+  const invSubEl = document.getElementById('invMonthlySubtitle');
+  if (invSubEl) {
+    invSubEl.textContent = inv > 0 ? `Monthly SIP / Invest: ${formatINR(inv)}` : 'Mutual funds, stocks, FD, PPF, gold';
+  }
+  const recParts = [];
+  if (inv > 0) recParts.push(`Inv ${formatINR(inv)}`);
+  if (loan > 0) recParts.push(`Loans ${formatINR(loan)}`);
+  if (bill > 0) recParts.push(`Bills ${formatINR(bill)}`);
+  recParts.push(`${formatINR(total)} / mo`);
+  document.getElementById('recTotalBadge').textContent = recParts.join(' · ');
 
   if (items.length === 0) {
     tbody.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-slate-400">No recurring bills, SIPs, or EMIs added yet.</td></tr>';
