@@ -57,6 +57,11 @@ function deleteTransactionsWithUndo(itemsToDelete) {
   if (!itemsToDelete || itemsToDelete.length === 0) return;
   const snapshot = itemsToDelete.map(x => ({ ...x }));
   const delIds = new Set(snapshot.map(x => String(x.id)));
+  const deletedOpeningEntry = snapshot.find(x => x.id === 'opening_balance_inflow');
+  const prevOpeningBalance = state.openingBalance;
+  if (deletedOpeningEntry) {
+    state.openingBalance = 0;
+  }
   state.transactions = state.transactions.filter(x => !delIds.has(String(x.id)));
   snapshot.forEach(x => selectedTxIds.delete(String(x.id)));
   const adjustedCount = applyLinkedWealthDelta(snapshot, -1);
@@ -84,6 +89,9 @@ function deleteTransactionsWithUndo(itemsToDelete) {
       const existing = new Set(state.transactions.map(x => String(x.id)));
       const toRestore = snapshot.filter(x => !existing.has(String(x.id)));
       if (toRestore.length === 0) return;
+      if (deletedOpeningEntry) {
+        state.openingBalance = prevOpeningBalance;
+      }
       state.transactions.push(...toRestore);
       applyLinkedWealthDelta(toRestore, 1);
       if (Array.isArray(state.recurringItems)) {

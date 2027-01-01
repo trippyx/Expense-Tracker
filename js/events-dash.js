@@ -40,14 +40,6 @@ function bindDashboardEvents() {
       fallbackCopy(summary);
     }
   });
-  document.getElementById('btnEditBalance').addEventListener('click', () => {
-    window.isBalanceEditing = !window.isBalanceEditing;
-    renderDashboard();
-    if (window.isBalanceEditing) {
-      document.getElementById('openingBalanceInput').focus();
-    }
-  });
-
   // Bank Accounts Modal
   const banksModal = document.getElementById('banksModal');
   const renderBanksModalList = () => {
@@ -88,16 +80,23 @@ function bindDashboardEvents() {
     container.querySelectorAll('[data-bank-del]').forEach(btn => {
       btn.addEventListener('click', e => {
         const id = e.currentTarget.dataset.bankDel;
+        const target = (state.bankAccounts || []).find(x => x.id === id);
+        const delKey = target ? String(target.name || '').trim().toLowerCase() : '';
         state.bankAccounts = (state.bankAccounts || []).filter(x => x.id !== id);
+        if (delKey) {
+          state.transactions.forEach(t => {
+            if (String(t.bank || '').trim().toLowerCase() === delKey) t.bank = '';
+          });
+        }
         saveState();
-        renderDashboard();
+        renderAll();
         renderBanksModalList();
         showToast('Bank removed');
       });
     });
 
     const assignWrap = document.getElementById('assignUnassignedWrap');
-    const unassignedList = state.transactions.filter(t => !(t.bank || '').trim() && t.id !== 'opening_balance_inflow');
+    const unassignedList = state.transactions.filter(t => !(t.bank || '').trim());
     if (assignWrap && unassignedList.length > 0 && banks.length > 0) {
       assignWrap.classList.remove('hidden');
       document.getElementById('assignUnassignedCount').textContent = `${unassignedList.length} unassigned transaction${unassignedList.length === 1 ? '' : 's'} — move all to:`;
@@ -112,7 +111,7 @@ function bindDashboardEvents() {
     if (!bankName) return;
     let count = 0;
     state.transactions.forEach(t => {
-      if (!(t.bank || '').trim() && t.id !== 'opening_balance_inflow') {
+      if (!(t.bank || '').trim()) {
         t.bank = bankName;
         count++;
       }
@@ -140,75 +139,15 @@ function bindDashboardEvents() {
     } else {
       state.bankAccounts.push({ id: 'bank_' + Date.now(), name, openingBalance });
     }
+    const normKey = name.toLowerCase();
+    state.transactions.forEach(t => {
+      if (String(t.bank || '').trim().toLowerCase() === normKey) t.bank = existing ? existing.name : name;
+    });
     saveState();
     e.target.reset();
-    renderDashboard();
+    renderAll();
     renderBanksModalList();
     showToast(`Saved bank: ${name}`);
-  });
-  document.getElementById('openingBalanceForm').addEventListener('submit', e => {
-    e.preventDefault();
-    window.isBalanceEditing = false;
-    const val = parseFloat(document.getElementById('openingBalanceInput').value);
-    const asOf = document.getElementById('balanceAsOfInput').value || new Date().toISOString().slice(0, 10);
-    if (isNaN(val) || val < 0) {
-      showToast('Enter a valid balance amount (0 or higher).', 'warn');
-      return;
-    }
-    state.openingBalance = val;
-    state.balanceAsOfDate = document.getElementById('balanceAsOfInput').value || '';
-    // Remove previous opening balance entry so it updates cleanly instead of duplicating
-    state.transactions = state.transactions.filter(t => t.id !== 'opening_balance_inflow');
-    if (val > 0) {
-      const entry = {
-        id: 'opening_balance_inflow',
-        date: asOf,
-        description: 'Opening Balance (Inflow)',
-        type: 'credit',
-        amount: val,
-        category: 'Opening Balance',
-        source: 'manual',
-        isTransfer: false
-      };
-      state.transactions.unshift(entry);
-      // Upsert to Supabase if connected (replace old opening balance row by id)
-      if (sbUser && sbClient && state.sbAutoSync !== false) {
-        sbClient.from('transactions').upsert({
-          id: entry.id,
-          user_id: sbUser.id,
-          date: entry.date,
-          description: entry.description,
-          type: entry.type,
-          amount: entry.amount,
-          category: entry.category,
-          source: entry.source,
-          is_transfer: false,
-          fingerprint: fingerprint(entry)
-        }, { onConflict: 'id' }).then(({ error }) => {
-          if (error) showToast(`Saved locally; Supabase sync error: ${error.message}`, 'warn');
-        });
-      }
-      showToast(`Opening balance inflow of ${formatINR(val)} saved & applied!`);
-    } else {
-      if (sbUser && sbClient && state.sbAutoSync !== false) {
-        sbClient.from('transactions').delete().eq('id', 'opening_balance_inflow').eq('user_id', sbUser.id).then(() => {});
-      }
-      showToast('Opening balance cleared');
-    }
-    saveState();
-    renderAll();
-  });
-  document.getElementById('balanceAsOfInput').addEventListener('change', e => {
-    state.balanceAsOfDate = e.target.value || '';
-    saveState();
-    renderDashboard();
-  });
-  document.getElementById('btnClearBalanceDate').addEventListener('click', () => {
-    state.balanceAsOfDate = '';
-    document.getElementById('balanceAsOfInput').value = '';
-    saveState();
-    renderDashboard();
-    showToast('Balance now counts all transactions');
   });
 
   document.getElementById('budgetInput').addEventListener('input', e => {

@@ -32,15 +32,24 @@ function bindTxModalEvents() {
       tx.isTransfer = isTransfer;
       saveState();
       if (sbUser && sbClient && state.sbAutoSync !== false) {
-        sbClient.from('transactions').update({
+        const nextFp = fingerprint(tx);
+        const payload = {
           date: tx.date,
           description: tx.description,
           amount: tx.amount,
           type: tx.type,
           category: tx.category,
-          is_transfer: tx.isTransfer
-        }).eq('id', String(tx.id)).eq('user_id', sbUser.id).then(({ error }) => {
-          if (error) showToast(`Supabase update failed: ${error.message}`, 'warn');
+          is_transfer: tx.isTransfer,
+          fingerprint: nextFp
+        };
+        sbClient.from('transactions').update(payload).eq('id', String(tx.id)).eq('user_id', sbUser.id).then(({ error }) => {
+          if (error && (error.code === '23505' || /duplicate/i.test(error.message || ''))) {
+            sbClient.from('transactions').update({ ...payload, fingerprint: `${nextFp}|${tx.id}` }).eq('id', String(tx.id)).eq('user_id', sbUser.id).then(({ error: err2 }) => {
+              if (err2) showToast(`Supabase update failed: ${err2.message}`, 'warn');
+            });
+          } else if (error) {
+            showToast(`Supabase update failed: ${error.message}`, 'warn');
+          }
         });
       }
       e.target.reset();

@@ -1,10 +1,10 @@
 // ============== CSV EXPORT ============== 
 function exportCsv() {
-  const header = ['Date', 'Description', 'Category', 'Type', 'Amount', 'Transfer', 'Source', 'Note'];
+  const header = ['Date', 'Description', 'Category', 'Bank', 'Type', 'Amount', 'Transfer', 'Source', 'Note'];
   const rows = state.transactions
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date))
-    .map(t => [t.date, `"${String(t.description).replace(/"/g, '""')}"`, t.category, t.type, t.amount, t.isTransfer ? 'Yes' : 'No', t.source, `"${String(t.note || '').replace(/"/g, '""')}"`]);
+    .map(t => [t.date, `"${String(t.description).replace(/"/g, '""')}"`, t.category, `"${String(t.bank || '').replace(/"/g, '""')}"`, t.type, t.amount, t.isTransfer ? 'Yes' : 'No', t.source, `"${String(t.note || '').replace(/"/g, '""')}"`]);
   const csv = [header.join(','), ...rows.map(r => r.join(','))].join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);

@@ -176,39 +176,13 @@
                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition whitespace-nowrap">
                   <i data-lucide="building-2" class="w-3 h-3"></i> Banks
                 </button>
-                <button id="btnEditBalance" type="button"
-                  class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition whitespace-nowrap">
-                  <i data-lucide="pencil" class="w-3 h-3"></i> <span>Edit</span>
-                </button>
               </div>
             </div>
             <p id="kpiCurrentBalance" class="mt-2 text-3xl font-bold tracking-tight tabular-nums text-white">₹0</p>
-            <p id="balanceBreakdown" class="mt-1 text-xs text-slate-300">Enter your opening balance and click Submit to
-              record it as an inflow.</p>
+            <p id="balanceBreakdown" class="mt-1 text-xs text-slate-300">Add your banks or transactions to see live
+              balances.</p>
             <div id="bankBreakdownStrip" class="hidden mt-3 flex flex-wrap gap-2"></div>
           </div>
-          <form id="openingBalanceForm"
-            class="flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5 bg-white/10 rounded-xl p-3.5 border border-white/10 min-w-0">
-            <div class="min-w-0">
-              <label for="openingBalanceInput"
-                class="block text-[11px] font-semibold uppercase tracking-wide text-slate-300 mb-1">Opening / Current
-                Balance (₹)</label>
-              <input id="openingBalanceInput" type="number" step="0.01" placeholder="e.g. 50000"
-                class="w-full sm:w-36 px-3 py-1.5 rounded-lg bg-white text-slate-900 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-            </div>
-            <div class="min-w-0">
-              <label for="balanceAsOfInput"
-                class="block text-[11px] font-semibold uppercase tracking-wide text-slate-300 mb-1">As of Date
-                (Optional)</label>
-              <input id="balanceAsOfInput" type="date"
-                class="w-full sm:w-36 px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-            </div>
-            <button id="btnSubmitOpeningBalance" type="submit"
-              class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition whitespace-nowrap">Submit</button>
-            <button id="btnClearBalanceDate" type="button"
-              class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium transition whitespace-nowrap"
-              title="Clear date filter">Reset Date</button>
-          </form>
         </div>
       </div>
 
@@ -597,7 +571,8 @@
             <option value="">— Unassigned —</option>
           </select>
           <button id="btnBulkApplyBank" type="button"
-            class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">Set Bank</button>
+            class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">Set
+            Bank</button>
           <button id="btnBulkToggleTransfer" type="button"
             class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">Toggle
             Transfer</button>
@@ -860,7 +835,8 @@
           </div>
           <div class="sm:col-span-3">
             <label for="recBank"
-              class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Bank (Optional)</label>
+              class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Bank
+              (Optional)</label>
             <select id="recBank"
               class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="">— Unassigned —</option>
@@ -1049,8 +1025,10 @@
           </div>
           <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
             <div class="flex items-center gap-1.5">
-              <label for="mapBankAccount" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">Bank:</label>
-              <select id="mapBankAccount" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <label for="mapBankAccount"
+                class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">Bank:</label>
+              <select id="mapBankAccount"
+                class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <option value="">— Unassigned —</option>
               </select>
             </div>
@@ -1399,17 +1377,22 @@ create policy "own_wealth_all" on public.wealth_items
               class="w-full min-w-0 px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
           </div>
           <div class="min-w-0">
-            <label id="mBankLabel" for="mBank" class="block text-xs font-semibold text-slate-700 mb-1">Debited from Bank <span class="font-normal text-slate-400">(Opt)</span></label>
+            <label id="mBankLabel" for="mBank" class="block text-xs font-semibold text-slate-700 mb-1">Debited from Bank
+              <span class="font-normal text-slate-400">(Opt)</span></label>
             <div class="flex items-center gap-1.5">
               <select id="mBank"
                 class="w-full min-w-0 px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <option value="">— Unassigned —</option>
               </select>
-              <button id="btnQuickAddBank" type="button" class="shrink-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700" title="Add new bank">+</button>
+              <button id="btnQuickAddBank" type="button"
+                class="shrink-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700"
+                title="Add new bank">+</button>
             </div>
             <div id="mQuickBankRow" class="hidden flex items-center gap-1.5 mt-1.5">
-              <input id="mQuickBankInput" type="text" placeholder="e.g. HDFC" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button id="btnSaveQuickBank" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Add</button>
+              <input id="mQuickBankInput" type="text" placeholder="e.g. HDFC"
+                class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="btnSaveQuickBank" type="button"
+                class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Add</button>
             </div>
           </div>
         </div>
@@ -1446,28 +1429,38 @@ create policy "own_wealth_all" on public.wealth_items
   </div>
 
   <!-- Bank Accounts Modal -->
-  <div id="banksModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md max-h-[85vh] flex flex-col p-5 space-y-4">
+  <div id="banksModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div
+      class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md max-h-[85vh] flex flex-col p-5 space-y-4">
       <div class="flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-base font-bold text-slate-900">Bank-Wise Balances</h3>
           <p class="text-[11px] text-slate-500">Add banks &amp; opening balances to see per-bank live totals.</p>
         </div>
-        <button id="btnCloseBanksModal" type="button" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
+        <button id="btnCloseBanksModal" type="button"
+          class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <form id="addBankForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 shrink-0">
-        <input id="bankNameInput" type="text" required placeholder="e.g. HDFC / ICICI / SBI" class="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="bankOpeningInput" type="number" step="0.01" placeholder="Opening (₹)" class="sm:col-span-4 px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <button type="submit" class="sm:col-span-3 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 whitespace-nowrap">+ Add Bank</button>
+        <input id="bankNameInput" type="text" required placeholder="e.g. HDFC / ICICI / SBI"
+          class="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="bankOpeningInput" type="number" step="0.01" placeholder="Opening (₹)"
+          class="sm:col-span-4 px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button type="submit"
+          class="sm:col-span-3 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 whitespace-nowrap">+
+          Add Bank</button>
       </form>
       <div id="banksModalList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
       <div id="assignUnassignedWrap" class="hidden pt-3 border-t border-slate-100 space-y-2 shrink-0">
         <p id="assignUnassignedCount" class="text-[11px] font-semibold text-slate-600"></p>
         <div class="flex items-center gap-2">
-          <select id="assignUnassignedBankSelect" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
-          <button id="btnAssignUnassignedBank" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap">Assign All</button>
+          <select id="assignUnassignedBankSelect"
+            class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          <button id="btnAssignUnassignedBank" type="button"
+            class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap">Assign
+            All</button>
         </div>
       </div>
     </div>

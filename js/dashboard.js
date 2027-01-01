@@ -18,35 +18,22 @@ function renderDashboard() {
   document.getElementById('kpiCount').textContent = list.length;
   document.getElementById('kpiSourceSplit').textContent = `${stmtCount} stmt · ${manualCount} manual · ${state.duplicatesSkipped} dup skipped`;
 
-  // Live Current Account Balance (Opening Balance is stored as a credit inflow entry, so Credits - Debits = Current Balance)
+  // Live Current Account Balance (Opening Balance + Bank Openings + Credits - Debits = Current Balance)
   const asOf = state.balanceAsOfDate || '';
   const balTx = asOf ? state.transactions.filter(t => t.date >= asOf) : state.transactions;
-  const balCredits = balTx.filter(t => t.type === 'credit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0);
+  const bankOpeningsTotal = (Array.isArray(state.bankAccounts) ? state.bankAccounts : []).reduce((s, b) => s + (Number(b.openingBalance) || 0), 0);
+  const balCredits = balTx.filter(t => t.type === 'credit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0) + bankOpeningsTotal;
   const balDebits = balTx.filter(t => t.type === 'debit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0);
   const currentBal = balCredits - balDebits;
   const openEntry = state.transactions.find(t => t.id === 'opening_balance_inflow');
-
-  const obInput = document.getElementById('openingBalanceInput');
-  const aoInput = document.getElementById('balanceAsOfInput');
-  if (document.activeElement !== obInput) obInput.value = openEntry ? openEntry.amount : (Number(state.openingBalance) || '');
-  if (document.activeElement !== aoInput) aoInput.value = asOf;
 
   const curBalEl = document.getElementById('kpiCurrentBalance');
   curBalEl.textContent = (currentBal < 0 ? '-' : '') + formatINR(Math.abs(currentBal));
   curBalEl.className = `mt-2 text-3xl font-bold tracking-tight tabular-nums ${currentBal < 0 ? 'text-rose-300' : 'text-white'}`;
   const sinceTxt = asOf ? ` since ${formatDateShort(asOf)}` : ' across all entries';
   const openTxt = openEntry ? ` · Opening inflow: ${formatINR(openEntry.amount)}` : '';
-  document.getElementById('balanceBreakdown').textContent = `${formatINR(balCredits)} total inflow − ${formatINR(balDebits)} total outflow${sinceTxt}${openTxt}`;
-
-  const balForm = document.getElementById('openingBalanceForm');
-  const balEditBtn = document.getElementById('btnEditBalance');
-  if (balForm && balEditBtn) {
-    const showForm = currentBal === 0 || window.isBalanceEditing;
-    balForm.classList.toggle('hidden', !showForm);
-    balEditBtn.classList.toggle('hidden', currentBal === 0);
-    const span = balEditBtn.querySelector('span');
-    if (span) span.textContent = window.isBalanceEditing ? 'Close' : 'Edit';
-  }
+  const bankOpenTxt = bankOpeningsTotal !== 0 ? ` · Bank openings: ${formatINR(bankOpeningsTotal)}` : '';
+  document.getElementById('balanceBreakdown').textContent = `${formatINR(balCredits)} total inflow − ${formatINR(balDebits)} total outflow${sinceTxt}${openTxt}${bankOpenTxt}`;
 
   renderBankBreakdown(asOf);
 
@@ -146,19 +133,22 @@ function getBankBalances(asOf = '') {
   const configured = Array.isArray(state.bankAccounts) ? state.bankAccounts : [];
   const bankMap = new Map();
   configured.forEach(b => {
-    bankMap.set(b.name, { id: b.id, name: b.name, opening: Number(b.openingBalance) || 0, credits: 0, debits: 0, configured: true });
+    const key = String(b.name || '').trim().toLowerCase();
+    if (!key) return;
+    bankMap.set(key, { id: b.id, name: b.name.trim(), opening: Number(b.openingBalance) || 0, credits: 0, debits: 0, configured: true });
   });
   let unassignedCredits = 0;
   let unassignedDebits = 0;
   const txList = asOf ? state.transactions.filter(t => t.date >= asOf) : state.transactions;
   txList.forEach(t => {
-    if (t.isTransfer || t.id === 'opening_balance_inflow') return;
+    if (t.isTransfer) return;
     const bankName = (t.bank || '').trim();
     if (bankName) {
-      if (!bankMap.has(bankName)) {
-        bankMap.set(bankName, { id: '', name: bankName, opening: 0, credits: 0, debits: 0, configured: false });
+      const key = bankName.toLowerCase();
+      if (!bankMap.has(key)) {
+        bankMap.set(key, { id: '', name: bankName, opening: 0, credits: 0, debits: 0, configured: false });
       }
-      const entry = bankMap.get(bankName);
+      const entry = bankMap.get(key);
       if (t.type === 'credit') entry.credits += Number(t.amount) || 0;
       else entry.debits += Number(t.amount) || 0;
     } else {
@@ -179,10 +169,16 @@ function getBankBalances(asOf = '') {
 
 function populateBankSelects() {
   const banks = Array.isArray(state.bankAccounts) ? state.bankAccounts : [];
-  const names = Array.from(new Set([
-    ...banks.map(b => b.name),
-    ...state.transactions.map(t => (t.bank || '').trim()).filter(Boolean)
-  ]));
+  const seen = new Map();
+  banks.forEach(b => {
+    const n = String(b.name || '').trim();
+    if (n && !seen.has(n.toLowerCase())) seen.set(n.toLowerCase(), n);
+  });
+  state.transactions.forEach(t => {
+    const n = (t.bank || '').trim();
+    if (n && !seen.has(n.toLowerCase())) seen.set(n.toLowerCase(), n);
+  });
+  const names = Array.from(seen.values());
   const opts = `<option value="">— Unassigned —</option>` +
     names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
   ['mBank', 'mapBankAccount', 'recBank', 'txBulkBankSelect'].forEach(id => {
@@ -190,7 +186,7 @@ function populateBankSelects() {
     if (!sel) return;
     const prev = sel.value;
     sel.innerHTML = opts;
-    if (prev && names.includes(prev)) sel.value = prev;
+    if (prev && seen.has(prev.toLowerCase())) sel.value = seen.get(prev.toLowerCase());
   });
 }
 
