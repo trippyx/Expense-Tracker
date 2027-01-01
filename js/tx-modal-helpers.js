@@ -115,6 +115,50 @@ document.getElementById('mWealthAction').addEventListener('change', e => {
 });
 document.getElementById('mAmount').addEventListener('input', updateWealthPreview);
 
+function renderModalTagSuggestions() {
+  const container = document.getElementById('mNoteTagSuggestions');
+  const noteInp = document.getElementById('mNote');
+  if (!container || !noteInp) return;
+  const counts = {};
+  (Array.isArray(state.transactions) ? state.transactions : []).forEach(t => {
+    const matches = String(t.note || '').match(/#[a-zA-Z0-9_-]+/g);
+    if (matches) {
+      matches.forEach(tag => {
+        const lower = tag.toLowerCase();
+        counts[lower] = (counts[lower] || 0) + 1;
+      });
+    }
+  });
+  const tags = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8).map(e => e[0]);
+  if (tags.length === 0) {
+    container.classList.add('hidden');
+    container.innerHTML = '';
+    return;
+  }
+  const activeMatches = (noteInp.value.match(/#[a-zA-Z0-9_-]+/g) || []).map(x => x.toLowerCase());
+  container.classList.remove('hidden');
+  container.innerHTML = tags.map(tag => {
+    const isSelected = activeMatches.includes(tag);
+    return `<button type="button" data-modal-tag="${escapeHtml(tag)}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border transition ${isSelected ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${escapeHtml(tag)}</button>`;
+  }).join('');
+  container.querySelectorAll('[data-modal-tag]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const tag = e.currentTarget.dataset.modalTag;
+      const cur = noteInp.value.trim();
+      const parts = cur ? cur.split(/\s+/) : [];
+      const idx = parts.findIndex(p => p.toLowerCase() === tag);
+      if (idx >= 0) {
+        parts.splice(idx, 1);
+      } else {
+        parts.push(tag);
+      }
+      noteInp.value = parts.join(' ');
+      renderModalTagSuggestions();
+    });
+  });
+}
+document.getElementById('mNote').addEventListener('input', renderModalTagSuggestions);
+
 const openAdd = () => {
   document.getElementById('manualTxForm').reset();
   document.getElementById('mEditId').value = '';
@@ -123,6 +167,7 @@ const openAdd = () => {
   document.getElementById('mDate').value = new Date().toISOString().slice(0, 10);
   document.getElementById('mWealthLinkId').value = '';
   refreshModalWealthLinks();
+  renderModalTagSuggestions();
   document.getElementById('addModal').classList.remove('hidden');
 };
 window.openDuplicateTxModal = (id) => {
@@ -140,6 +185,7 @@ window.openDuplicateTxModal = (id) => {
   document.getElementById('mTransfer').checked = Boolean(tx.isTransfer);
   document.getElementById('mWealthLinkId').value = '';
   refreshModalWealthLinks();
+  renderModalTagSuggestions();
   document.getElementById('addModal').classList.remove('hidden');
 };
 window.openEditTxModal = (id) => {
@@ -156,5 +202,6 @@ window.openEditTxModal = (id) => {
   document.getElementById('mCat').value = CATEGORIES.includes(tx.category) ? tx.category : 'Other';
   document.getElementById('mTransfer').checked = Boolean(tx.isTransfer);
   refreshModalWealthLinks();
+  renderModalTagSuggestions();
   document.getElementById('addModal').classList.remove('hidden');
 };
