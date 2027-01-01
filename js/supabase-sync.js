@@ -96,6 +96,7 @@ async function sbPull(silent = false) {
           if (Array.isArray(bundle.recurringItems)) state.recurringItems = bundle.recurringItems;
           if (Array.isArray(bundle.savingsGoals)) state.savingsGoals = bundle.savingsGoals;
           if (Array.isArray(bundle.ious)) state.ious = bundle.ious;
+          if (Array.isArray(bundle.bankAccounts)) state.bankAccounts = bundle.bankAccounts;
           if (bundle.categoryBudgets && typeof bundle.categoryBudgets === 'object') state.categoryBudgets = bundle.categoryBudgets;
           if (Number(bundle.budget) > 0) state.budget = Number(bundle.budget);
           if (Array.isArray(bundle.rules)) state.rules = bundle.rules;
@@ -106,6 +107,7 @@ async function sbPull(silent = false) {
               const ex = bundle.txExtras[String(t.id)];
               if (ex) {
                 if (ex.note) t.note = ex.note;
+                if (ex.bank) t.bank = ex.bank;
                 if (ex.linkedWealthId) t.linkedWealthId = ex.linkedWealthId;
                 if (ex.linkedWealthDelta) t.linkedWealthDelta = Number(ex.linkedWealthDelta) || 0;
                 if (ex.recurringId) t.recurringId = ex.recurringId;

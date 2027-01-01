@@ -98,6 +98,7 @@ function buildMappedTransactions() {
     if (amount <= 0) continue;
 
     const category = autoCategorize(description, type);
+    const bank = document.getElementById('mapBankAccount') ? document.getElementById('mapBankAccount').value : '';
     const tx = {
       id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
       date,
@@ -105,6 +106,7 @@ function buildMappedTransactions() {
       amount,
       type,
       category,
+      bank,
       isTransfer: false,
       source: document.getElementById('importSourceTag').value
     };

@@ -11,7 +11,7 @@ function renderTransactions() {
 
   const filtered = state.transactions
     .filter(t => {
-      if (q && !t.description.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q) && !(t.note || '').toLowerCase().includes(q)) return false;
+      if (q && !t.description.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q) && !(t.note || '').toLowerCase().includes(q) && !(t.bank || '').toLowerCase().includes(q)) return false;
       if (cat !== 'all' && t.category !== cat) return false;
       if (src !== 'all' && t.source !== src) return false;
       if (typ === 'debit' && (t.type !== 'debit' || t.isTransfer)) return false;
@@ -50,7 +50,7 @@ function renderTransactions() {
               <div class="min-w-0">
                 <p class="text-sm font-semibold text-slate-900 break-words leading-snug">${escapeHtml(t.description)}</p>
                 ${t.note ? `<p class="text-xs text-emerald-700 mt-0.5 break-words">${escapeHtml(t.note)}</p>` : ''}
-                <p class="text-xs text-slate-500 mt-1">${formatDateShort(t.date)} · ${escapeHtml(t.category)}${t.isTransfer ? ' · <span class="text-slate-400">Transfer</span>' : ''}</p>
+                <p class="text-xs text-slate-500 mt-1">${formatDateShort(t.date)} · ${escapeHtml(t.category)}${t.bank ? ` · <span class="font-semibold text-slate-700">${escapeHtml(t.bank)}</span>` : ''}${t.isTransfer ? ' · <span class="text-slate-400">Transfer</span>' : ''}</p>
               </div>
             </div>
             <span class="text-sm font-bold tabular-nums shrink-0 ${t.isTransfer ? 'text-slate-400 line-through' : t.type === 'credit' ? 'text-emerald-600' : 'text-rose-600'}">
@@ -77,7 +77,7 @@ function renderTransactions() {
         <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${formatDateShort(t.date)}</td>
         <td class="px-4 py-3 text-xs font-medium text-slate-900 min-w-[240px] max-w-md whitespace-normal break-words leading-snug" title="${escapeHtml(t.description)}">
           <div>${escapeHtml(t.description)}</div>
-          ${t.note ? `<div class="mt-0.5 text-[11px] font-normal text-emerald-700">${escapeHtml(t.note)}</div>` : ''}
+          ${(t.note || t.bank) ? `<div class="mt-0.5 text-[11px] font-normal flex flex-wrap gap-1.5">${t.bank ? `<span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-semibold">${escapeHtml(t.bank)}</span>` : ''}${t.note ? `<span class="text-emerald-700">${escapeHtml(t.note)}</span>` : ''}</div>` : ''}
         </td>
         <td class="px-4 py-3">
           <select data-id="${escapeHtml(t.id)}" class="tx-cat-select px-2 py-1 rounded-md border border-slate-200 bg-white text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">

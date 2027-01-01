@@ -47,6 +47,105 @@ function bindDashboardEvents() {
       document.getElementById('openingBalanceInput').focus();
     }
   });
+
+  // Bank Accounts Modal
+  const banksModal = document.getElementById('banksModal');
+  const renderBanksModalList = () => {
+    const container = document.getElementById('banksModalList');
+    if (!container) return;
+    const { banks } = getBankBalances(state.balanceAsOfDate || '');
+    const configured = Array.isArray(state.bankAccounts) ? state.bankAccounts : [];
+    if (configured.length === 0 && banks.length === 0) {
+      container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No bank accounts added yet. Add HDFC, ICICI, SBI, etc. above.</p>';
+      return;
+    }
+    container.innerHTML = banks.map(b => `
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(b.name)}</p>
+          <p class="text-[11px] text-slate-500 tabular-nums">Current: <span class="font-semibold ${b.balance < 0 ? 'text-rose-600' : 'text-emerald-700'}">${b.balance < 0 ? '-' : ''}${formatINR(Math.abs(b.balance))}</span></p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          ${b.configured ? `
+            <input type="number" step="0.01" data-bank-open="${escapeHtml(b.id)}" class="w-24 px-2 py-1 rounded border border-slate-200 bg-white text-xs text-right tabular-nums" value="${b.opening}" title="Opening balance (₹)" />
+            <button type="button" data-bank-del="${escapeHtml(b.id)}" class="p-1 text-slate-400 hover:text-rose-600" title="Remove bank">×</button>
+          ` : `<span class="text-[10px] text-slate-400">From tx</span>`}
+        </div>
+      </div>
+    `).join('');
+    container.querySelectorAll('[data-bank-open]').forEach(inp => {
+      inp.addEventListener('change', e => {
+        const b = (state.bankAccounts || []).find(x => x.id === e.currentTarget.dataset.bankOpen);
+        if (b) {
+          b.openingBalance = parseFloat(e.currentTarget.value) || 0;
+          saveState();
+          renderDashboard();
+          renderBanksModalList();
+          showToast(`Updated ${b.name} opening balance`);
+        }
+      });
+    });
+    container.querySelectorAll('[data-bank-del]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const id = e.currentTarget.dataset.bankDel;
+        state.bankAccounts = (state.bankAccounts || []).filter(x => x.id !== id);
+        saveState();
+        renderDashboard();
+        renderBanksModalList();
+        showToast('Bank removed');
+      });
+    });
+
+    const assignWrap = document.getElementById('assignUnassignedWrap');
+    const unassignedList = state.transactions.filter(t => !(t.bank || '').trim() && t.id !== 'opening_balance_inflow');
+    if (assignWrap && unassignedList.length > 0 && banks.length > 0) {
+      assignWrap.classList.remove('hidden');
+      document.getElementById('assignUnassignedCount').textContent = `${unassignedList.length} unassigned transaction${unassignedList.length === 1 ? '' : 's'} — move all to:`;
+      document.getElementById('assignUnassignedBankSelect').innerHTML = banks.map(b => `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
+    } else if (assignWrap) {
+      assignWrap.classList.add('hidden');
+    }
+  };
+  const closeBanksModal = () => banksModal.classList.add('hidden');
+  document.getElementById('btnAssignUnassignedBank').addEventListener('click', () => {
+    const bankName = document.getElementById('assignUnassignedBankSelect').value;
+    if (!bankName) return;
+    let count = 0;
+    state.transactions.forEach(t => {
+      if (!(t.bank || '').trim() && t.id !== 'opening_balance_inflow') {
+        t.bank = bankName;
+        count++;
+      }
+    });
+    saveState();
+    renderAll();
+    renderBanksModalList();
+    showToast(`Assigned ${count} transaction${count === 1 ? '' : 's'} to ${bankName}`);
+  });
+  document.getElementById('btnOpenBanksModal').addEventListener('click', () => {
+    renderBanksModalList();
+    banksModal.classList.remove('hidden');
+  });
+  document.getElementById('btnCloseBanksModal').addEventListener('click', closeBanksModal);
+  banksModal.addEventListener('click', e => { if (e.target === banksModal) closeBanksModal(); });
+  document.getElementById('addBankForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('bankNameInput').value.trim();
+    const openingBalance = parseFloat(document.getElementById('bankOpeningInput').value) || 0;
+    if (!name) return;
+    if (!Array.isArray(state.bankAccounts)) state.bankAccounts = [];
+    const existing = state.bankAccounts.find(b => b.name.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      existing.openingBalance = openingBalance;
+    } else {
+      state.bankAccounts.push({ id: 'bank_' + Date.now(), name, openingBalance });
+    }
+    saveState();
+    e.target.reset();
+    renderDashboard();
+    renderBanksModalList();
+    showToast(`Saved bank: ${name}`);
+  });
   document.getElementById('openingBalanceForm').addEventListener('submit', e => {
     e.preventDefault();
     window.isBalanceEditing = false;

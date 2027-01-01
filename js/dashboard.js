@@ -48,6 +48,8 @@ function renderDashboard() {
     if (span) span.textContent = window.isBalanceEditing ? 'Close' : 'Edit';
   }
 
+  renderBankBreakdown(asOf);
+
   // Net Worth summary strip (Bank Balance + Investments - Loans)
   const wItems = Array.isArray(state.wealthItems) ? state.wealthItems : [];
   const invItems = wItems.filter(w => w.kind === 'investment');
@@ -138,5 +140,84 @@ function renderDashboard() {
   }
 
   renderCharts(list);
+}
+
+function getBankBalances(asOf = '') {
+  const configured = Array.isArray(state.bankAccounts) ? state.bankAccounts : [];
+  const bankMap = new Map();
+  configured.forEach(b => {
+    bankMap.set(b.name, { id: b.id, name: b.name, opening: Number(b.openingBalance) || 0, credits: 0, debits: 0, configured: true });
+  });
+  let unassignedCredits = 0;
+  let unassignedDebits = 0;
+  const txList = asOf ? state.transactions.filter(t => t.date >= asOf) : state.transactions;
+  txList.forEach(t => {
+    if (t.isTransfer || t.id === 'opening_balance_inflow') return;
+    const bankName = (t.bank || '').trim();
+    if (bankName) {
+      if (!bankMap.has(bankName)) {
+        bankMap.set(bankName, { id: '', name: bankName, opening: 0, credits: 0, debits: 0, configured: false });
+      }
+      const entry = bankMap.get(bankName);
+      if (t.type === 'credit') entry.credits += Number(t.amount) || 0;
+      else entry.debits += Number(t.amount) || 0;
+    } else {
+      if (t.type === 'credit') unassignedCredits += Number(t.amount) || 0;
+      else unassignedDebits += Number(t.amount) || 0;
+    }
+  });
+  const banks = Array.from(bankMap.values()).map(b => ({
+    ...b,
+    balance: Math.round((b.opening + b.credits - b.debits) * 100) / 100
+  }));
+  return {
+    banks,
+    unassignedNet: Math.round((unassignedCredits - unassignedDebits) * 100) / 100,
+    hasUnassigned: unassignedCredits > 0 || unassignedDebits > 0
+  };
+}
+
+function populateBankSelects() {
+  const banks = Array.isArray(state.bankAccounts) ? state.bankAccounts : [];
+  const names = Array.from(new Set([
+    ...banks.map(b => b.name),
+    ...state.transactions.map(t => (t.bank || '').trim()).filter(Boolean)
+  ]));
+  const opts = `<option value="">— Unassigned —</option>` +
+    names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+  ['mBank', 'mapBankAccount', 'recBank', 'txBulkBankSelect'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = opts;
+    if (prev && names.includes(prev)) sel.value = prev;
+  });
+}
+
+function renderBankBreakdown(asOf = '') {
+  populateBankSelects();
+  const strip = document.getElementById('bankBreakdownStrip');
+  if (!strip) return;
+  const { banks, unassignedNet, hasUnassigned } = getBankBalances(asOf);
+  if (banks.length === 0) {
+    strip.classList.add('hidden');
+    strip.innerHTML = '';
+    return;
+  }
+  strip.classList.remove('hidden');
+  let html = banks.map(b => `
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 border border-white/10 text-[11px] text-slate-200 tabular-nums">
+      <span class="font-semibold text-white">${escapeHtml(b.name)}:</span>
+      <span class="${b.balance < 0 ? 'text-rose-300' : 'text-emerald-300'} font-bold">${b.balance < 0 ? '-' : ''}${formatINR(Math.abs(b.balance))}</span>
+    </span>
+  `).join('');
+  if (hasUnassigned) {
+    html += `
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300 tabular-nums">
+        <span>Unassigned:</span>
+        <span class="font-semibold">${unassignedNet < 0 ? '-' : ''}${formatINR(Math.abs(unassignedNet))}</span>
+      </span>`;
+  }
+  strip.innerHTML = html;
 }
 

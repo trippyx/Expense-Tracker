@@ -15,6 +15,7 @@ function bindTxModalEvents() {
     const description = document.getElementById('mDesc').value.trim();
     const note = document.getElementById('mNote').value.trim();
     const category = document.getElementById('mCat').value;
+    const bank = document.getElementById('mBank').value;
     const isTransfer = document.getElementById('mTransfer').checked;
     if (!date || !description || !(amount > 0)) return;
 
@@ -27,6 +28,7 @@ function bindTxModalEvents() {
       tx.description = description;
       tx.note = note;
       tx.category = category;
+      tx.bank = bank;
       tx.isTransfer = isTransfer;
       saveState();
       if (sbUser && sbClient && state.sbAutoSync !== false) {
@@ -50,7 +52,7 @@ function bindTxModalEvents() {
 
     const newEntry = {
       id: 'tx_' + Date.now(),
-      date, description, note, amount, type, category, isTransfer, source: 'manual'
+      date, description, note, amount, type, category, bank, isTransfer, source: 'manual'
     };
     const target = findLinkedTarget(document.getElementById('mWealthLinkId').value);
     const wealthAction = document.getElementById('mWealthAction').value;

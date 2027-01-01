@@ -79,6 +79,7 @@ function bindWealthEvents() {
     const day = Math.min(31, Math.max(1, parseInt(document.getElementById('recDay').value, 10) || 1));
     const type = document.getElementById('recType').value;
     const category = document.getElementById('recCat').value;
+    const bank = document.getElementById('recBank') ? document.getElementById('recBank').value : '';
     const linkedWealthId = document.getElementById('recWealthLink').value;
     if (!name || !(amount > 0)) return;
     if (!Array.isArray(state.recurringItems)) state.recurringItems = [];
@@ -89,6 +90,7 @@ function bindWealthEvents() {
       day,
       type,
       category,
+      bank,
       linkedWealthId: linkedWealthId || '',
       lastLoggedMonth: ''
     });

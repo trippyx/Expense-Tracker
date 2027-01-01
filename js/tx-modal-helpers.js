@@ -78,12 +78,20 @@ const refreshModalWealthLinks = () => {
   updateWealthPreview();
 };
 
+function updateModalBankLabel() {
+  const lbl = document.getElementById('mBankLabel');
+  if (!lbl) return;
+  const isDebit = document.getElementById('mType').value === 'debit';
+  lbl.innerHTML = `${isDebit ? 'Debited from Bank' : 'Credited to Bank'} <span class="font-normal text-slate-400">(Opt)</span>`;
+}
+
 document.getElementById('mType').addEventListener('change', () => {
   const isDebit = document.getElementById('mType').value === 'debit';
   const target = findLinkedTarget(document.getElementById('mWealthLinkId').value);
   if (target && (target.kind === 'investment' || target.kind === 'goal')) {
     document.getElementById('mWealthAction').value = isDebit ? 'add' : 'subtract';
   }
+  updateModalBankLabel();
   updateWealthPreview();
 });
 
@@ -114,6 +122,29 @@ document.getElementById('mWealthAction').addEventListener('change', e => {
   updateWealthPreview();
 });
 document.getElementById('mAmount').addEventListener('input', updateWealthPreview);
+
+document.getElementById('btnQuickAddBank').addEventListener('click', () => {
+  const row = document.getElementById('mQuickBankRow');
+  row.classList.toggle('hidden');
+  if (!row.classList.contains('hidden')) document.getElementById('mQuickBankInput').focus();
+});
+
+document.getElementById('btnSaveQuickBank').addEventListener('click', () => {
+  const inp = document.getElementById('mQuickBankInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  if (!Array.isArray(state.bankAccounts)) state.bankAccounts = [];
+  if (!state.bankAccounts.some(b => b.name.toLowerCase() === name.toLowerCase())) {
+    state.bankAccounts.push({ id: 'bank_' + Date.now(), name, openingBalance: 0 });
+    saveState();
+  }
+  populateBankSelects();
+  document.getElementById('mBank').value = name;
+  inp.value = '';
+  document.getElementById('mQuickBankRow').classList.add('hidden');
+  renderDashboard();
+  showToast(`Added bank: ${name}`);
+});
 
 function renderModalTagSuggestions() {
   const container = document.getElementById('mNoteTagSuggestions');
@@ -166,6 +197,10 @@ const openAdd = () => {
   document.getElementById('btnSaveManualTx').textContent = 'Save Entry';
   document.getElementById('mDate').value = new Date().toISOString().slice(0, 10);
   document.getElementById('mWealthLinkId').value = '';
+  populateBankSelects();
+  document.getElementById('mBank').value = '';
+  document.getElementById('mQuickBankRow').classList.add('hidden');
+  updateModalBankLabel();
   refreshModalWealthLinks();
   renderModalTagSuggestions();
   document.getElementById('addModal').classList.remove('hidden');
@@ -182,6 +217,10 @@ window.openDuplicateTxModal = (id) => {
   document.getElementById('mDesc').value = tx.description || '';
   document.getElementById('mNote').value = tx.note || '';
   document.getElementById('mCat').value = CATEGORIES.includes(tx.category) ? tx.category : 'Other';
+  populateBankSelects();
+  document.getElementById('mBank').value = tx.bank || '';
+  document.getElementById('mQuickBankRow').classList.add('hidden');
+  updateModalBankLabel();
   document.getElementById('mTransfer').checked = Boolean(tx.isTransfer);
   document.getElementById('mWealthLinkId').value = '';
   refreshModalWealthLinks();
@@ -200,6 +239,10 @@ window.openEditTxModal = (id) => {
   document.getElementById('mDesc').value = tx.description || '';
   document.getElementById('mNote').value = tx.note || '';
   document.getElementById('mCat').value = CATEGORIES.includes(tx.category) ? tx.category : 'Other';
+  populateBankSelects();
+  document.getElementById('mBank').value = tx.bank || '';
+  document.getElementById('mQuickBankRow').classList.add('hidden');
+  updateModalBankLabel();
   document.getElementById('mTransfer').checked = Boolean(tx.isTransfer);
   refreshModalWealthLinks();
   renderModalTagSuggestions();

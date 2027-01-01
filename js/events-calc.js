@@ -132,7 +132,7 @@ function bindCalcEvents() {
   // Global Escape key to close any open modal
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    ['addModal', 'confirmModal', 'delTxConfirmModal', 'recLogConfirmModal', 'pdfPasswordModal', 'catBudgetModal', 'prepayModal', 'sipModal', 'installAppModal', 'mobileMoreSheet']
+    ['addModal', 'confirmModal', 'delTxConfirmModal', 'recLogConfirmModal', 'banksModal', 'pdfPasswordModal', 'catBudgetModal', 'prepayModal', 'sipModal', 'installAppModal', 'mobileMoreSheet']
       .forEach(id => document.getElementById(id)?.classList.add('hidden'));
   });
 

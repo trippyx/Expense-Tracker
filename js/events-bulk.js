@@ -36,6 +36,21 @@ function bindBulkEvents() {
     showToast(`Updated category to ${cat} for ${changed.length} transaction${changed.length === 1 ? '' : 's'}`);
   });
 
+  document.getElementById('btnBulkApplyBank').addEventListener('click', () => {
+    if (selectedTxIds.size === 0) return;
+    const bank = document.getElementById('txBulkBankSelect').value;
+    let count = 0;
+    state.transactions.forEach(t => {
+      if (selectedTxIds.has(String(t.id))) {
+        t.bank = bank;
+        count++;
+      }
+    });
+    saveState();
+    renderAll();
+    showToast(bank ? `Assigned ${count} transaction${count === 1 ? '' : 's'} to ${bank}` : `Cleared bank on ${count} transaction${count === 1 ? '' : 's'}`);
+  });
+
   document.getElementById('btnBulkToggleTransfer').addEventListener('click', () => {
     if (selectedTxIds.size === 0) return;
     const targets = state.transactions.filter(t => selectedTxIds.has(String(t.id)));
@@ -69,6 +84,7 @@ function bindBulkEvents() {
       recurringItems: state.recurringItems || [],
       savingsGoals: state.savingsGoals || [],
       ious: state.ious || [],
+      bankAccounts: state.bankAccounts || [],
       budget: state.budget,
       categoryBudgets: state.categoryBudgets || {},
       openingBalance: state.openingBalance || 0,
@@ -102,6 +118,7 @@ function bindBulkEvents() {
       if (Array.isArray(data.recurringItems)) state.recurringItems = data.recurringItems;
       if (Array.isArray(data.savingsGoals)) state.savingsGoals = data.savingsGoals;
       if (Array.isArray(data.ious)) state.ious = data.ious;
+      if (Array.isArray(data.bankAccounts)) state.bankAccounts = data.bankAccounts;
       if (Number(data.budget) > 0) state.budget = Number(data.budget);
       if (data.categoryBudgets && typeof data.categoryBudgets === 'object') state.categoryBudgets = data.categoryBudgets;
       if (data.openingBalance !== undefined) state.openingBalance = Number(data.openingBalance) || 0;

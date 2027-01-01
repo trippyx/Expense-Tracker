@@ -39,6 +39,7 @@ function logRecurringItem(id) {
     amount,
     type: item.type || 'debit',
     category: item.category || 'Bills & Utilities',
+    bank: item.bank || '',
     isTransfer: false,
     source: 'manual',
     recurringId: item.id,
