@@ -53,7 +53,7 @@ function renderTransactions() {
                 <p class="text-xs text-slate-500 mt-1">${formatDateShort(t.date)} · ${escapeHtml(t.category)}${t.isTransfer ? ' · <span class="text-slate-400">Transfer</span>' : ''}</p>
               </div>
             </div>
-            <span class="text-sm font-bold tabular-nums shrink-0 ${t.isTransfer ? 'text-slate-400 line-through' : t.type === 'credit' ? 'text-emerald-600' : 'text-slate-900'}">
+            <span class="text-sm font-bold tabular-nums shrink-0 ${t.isTransfer ? 'text-slate-400 line-through' : t.type === 'credit' ? 'text-emerald-600' : 'text-rose-600'}">
               ${t.type === 'credit' ? '+' : '-'}${formatINR(t.amount)}
             </span>
           </div>
@@ -85,7 +85,7 @@ function renderTransactions() {
           </select>
         </td>
         <td class="px-4 py-3 whitespace-nowrap">${sourceBadge(t.source)}</td>
-        <td class="px-4 py-3 text-xs font-semibold text-right whitespace-nowrap tabular-nums ${t.isTransfer ? 'text-slate-400 line-through' : t.type === 'credit' ? 'text-emerald-600' : 'text-slate-900'}">
+        <td class="px-4 py-3 text-xs font-semibold text-right whitespace-nowrap tabular-nums ${t.isTransfer ? 'text-slate-400 line-through' : t.type === 'credit' ? 'text-emerald-600' : 'text-rose-600'}">
           ${t.type === 'credit' ? '+' : '-'}${formatINR(t.amount)}
         </td>
         <td class="px-4 py-3 text-center">

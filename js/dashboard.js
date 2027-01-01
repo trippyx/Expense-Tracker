@@ -118,7 +118,7 @@ function renderDashboard() {
             ${t.note ? `<p class="text-xs text-emerald-700 mt-0.5">${escapeHtml(t.note)}</p>` : ''}
             <p class="text-xs text-slate-500 mt-0.5">${formatDateShort(t.date)} · ${escapeHtml(t.category)}${t.isTransfer ? ' · Transfer' : ''}</p>
           </div>
-          <span class="text-sm font-bold tabular-nums shrink-0 ${t.isTransfer ? 'text-slate-400 line-through' : t.type === 'credit' ? 'text-emerald-600' : 'text-slate-900'}">
+          <span class="text-sm font-bold tabular-nums shrink-0 ${t.isTransfer ? 'text-slate-400 line-through' : t.type === 'credit' ? 'text-emerald-600' : 'text-rose-600'}">
             ${t.type === 'credit' ? '+' : '-'}${formatINR(t.amount)}
           </span>
         </div>
@@ -130,7 +130,7 @@ function renderDashboard() {
         <td class="px-5 py-3 text-xs font-medium text-slate-900 min-w-[220px] max-w-md whitespace-normal break-words leading-snug">${escapeHtml(t.description)} ${t.isTransfer ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">Transfer</span>' : ''}</td>
         <td class="px-5 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(t.category)}</td>
         <td class="px-5 py-3 whitespace-nowrap">${sourceBadge(t.source)}</td>
-        <td class="px-5 py-3 text-xs font-semibold text-right whitespace-nowrap tabular-nums ${t.isTransfer ? 'text-slate-400 line-through' : t.type === 'credit' ? 'text-emerald-600' : 'text-slate-900'}">
+        <td class="px-5 py-3 text-xs font-semibold text-right whitespace-nowrap tabular-nums ${t.isTransfer ? 'text-slate-400 line-through' : t.type === 'credit' ? 'text-emerald-600' : 'text-rose-600'}">
           ${t.type === 'credit' ? '+' : '-'}${formatINR(t.amount)}
         </td>
       </tr>
