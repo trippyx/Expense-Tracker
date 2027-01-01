@@ -51,12 +51,27 @@ async function sbPull(silent = false) {
   const client = initSupabaseClient();
   if (!client || !sbUser) { if (!silent) showToast('Sign in to Supabase first.', 'warn'); return; }
   try {
-    const { data, error } = await client.from('transactions').select('*').order('date', { ascending: false });
+    const { data, error } = await client
+      .from('transactions')
+      .select('*')
+      .eq('user_id', sbUser.id)
+      .order('date', { ascending: false })
+      .range(0, 4999);
     if (error) throw error;
-    const existing = getExistingFingerprints();
-    let added = 0;
-    (data || []).forEach(r => {
-      const tx = {
+
+    let wData = null;
+    let wErr = null;
+    try {
+      const res = await client.from('wealth_items').select('*').eq('user_id', sbUser.id);
+      wData = res.data;
+      wErr = res.error;
+    } catch (we) { wErr = we; }
+
+    const appRow = (!wErr && Array.isArray(wData)) ? wData.find(w => w.kind === 'app_state') : null;
+    const hasRemoteData = (Array.isArray(data) && data.length > 0) || Boolean(appRow);
+
+    if (hasRemoteData) {
+      state.transactions = (data || []).map(r => ({
         id: String(r.id),
         date: String(r.date).slice(0, 10),
         description: String(r.description || ''),
@@ -65,66 +80,59 @@ async function sbPull(silent = false) {
         category: r.category || 'Other',
         source: r.source || 'statement',
         isTransfer: Boolean(r.is_transfer)
-      };
-      const fp = fingerprint(tx);
-      if (!existing.has(fp)) {
-        state.transactions.push(tx);
-        existing.add(fp);
-        added++;
+      }));
+      if (typeof selectedTxIds !== 'undefined') selectedTxIds.clear();
+    }
+
+    if (!wErr && Array.isArray(wData)) {
+      let bundle = null;
+      if (appRow && appRow.category) {
+        try { bundle = JSON.parse(appRow.category); } catch (pe) {}
       }
-    });
-    try {
-      const { data: wData, error: wErr } = await client.from('wealth_items').select('*');
-      if (!wErr && Array.isArray(wData)) {
-        const appRow = wData.find(w => w.kind === 'app_state');
-        let bundle = null;
-        if (appRow && appRow.category) {
-          try { bundle = JSON.parse(appRow.category); } catch (pe) {}
-        }
-        const loanExtras = (bundle && bundle.loanExtras) || {};
-        state.wealthItems = wData
-          .filter(w => w.kind === 'investment' || w.kind === 'loan')
-          .map(w => {
-            const extra = loanExtras[String(w.id)] || {};
-            return {
-              id: String(w.id), kind: w.kind, name: String(w.name), category: String(w.category || 'Other'),
-              amount: Number(w.amount) || 0, emi: Number(w.emi) || 0,
-              rate: Number(extra.rate) || 0, dueDay: Number(extra.dueDay) || 0
-            };
+      const loanExtras = (bundle && bundle.loanExtras) || {};
+      state.wealthItems = wData
+        .filter(w => w.kind === 'investment' || w.kind === 'loan')
+        .map(w => {
+          const extra = loanExtras[String(w.id)] || {};
+          return {
+            id: String(w.id), kind: w.kind, name: String(w.name), category: String(w.category || 'Other'),
+            amount: Number(w.amount) || 0, emi: Number(w.emi) || 0,
+            rate: Number(extra.rate) || 0, dueDay: Number(extra.dueDay) || 0
+          };
+        });
+      if (bundle) {
+        if (Array.isArray(bundle.recurringItems)) state.recurringItems = bundle.recurringItems;
+        if (Array.isArray(bundle.savingsGoals)) state.savingsGoals = bundle.savingsGoals;
+        if (Array.isArray(bundle.ious)) state.ious = bundle.ious;
+        if (Array.isArray(bundle.bankAccounts)) state.bankAccounts = bundle.bankAccounts;
+        if (bundle.categoryBudgets && typeof bundle.categoryBudgets === 'object') state.categoryBudgets = bundle.categoryBudgets;
+        if (Number(bundle.budget) > 0) state.budget = Number(bundle.budget);
+        if (Array.isArray(bundle.rules)) state.rules = bundle.rules;
+        if (bundle.openingBalance !== undefined) state.openingBalance = Number(bundle.openingBalance) || 0;
+        if (typeof bundle.balanceAsOfDate === 'string') state.balanceAsOfDate = bundle.balanceAsOfDate;
+        if (bundle.txExtras && typeof bundle.txExtras === 'object') {
+          state.transactions.forEach(t => {
+            const ex = bundle.txExtras[String(t.id)];
+            if (ex) {
+              if (ex.note) t.note = ex.note;
+              if (ex.bank) t.bank = ex.bank;
+              if (ex.linkedWealthId) t.linkedWealthId = ex.linkedWealthId;
+              if (ex.linkedWealthDelta) t.linkedWealthDelta = Number(ex.linkedWealthDelta) || 0;
+              if (ex.recurringId) t.recurringId = ex.recurringId;
+              if (ex.recurringMonth) t.recurringMonth = ex.recurringMonth;
+            }
           });
-        if (bundle) {
-          if (Array.isArray(bundle.recurringItems)) state.recurringItems = bundle.recurringItems;
-          if (Array.isArray(bundle.savingsGoals)) state.savingsGoals = bundle.savingsGoals;
-          if (Array.isArray(bundle.ious)) state.ious = bundle.ious;
-          if (Array.isArray(bundle.bankAccounts)) state.bankAccounts = bundle.bankAccounts;
-          if (bundle.categoryBudgets && typeof bundle.categoryBudgets === 'object') state.categoryBudgets = bundle.categoryBudgets;
-          if (Number(bundle.budget) > 0) state.budget = Number(bundle.budget);
-          if (Array.isArray(bundle.rules)) state.rules = bundle.rules;
-          if (bundle.openingBalance !== undefined) state.openingBalance = Number(bundle.openingBalance) || 0;
-          if (typeof bundle.balanceAsOfDate === 'string') state.balanceAsOfDate = bundle.balanceAsOfDate;
-          if (bundle.txExtras && typeof bundle.txExtras === 'object') {
-            state.transactions.forEach(t => {
-              const ex = bundle.txExtras[String(t.id)];
-              if (ex) {
-                if (ex.note) t.note = ex.note;
-                if (ex.bank) t.bank = ex.bank;
-                if (ex.linkedWealthId) t.linkedWealthId = ex.linkedWealthId;
-                if (ex.linkedWealthDelta) t.linkedWealthDelta = Number(ex.linkedWealthDelta) || 0;
-                if (ex.recurringId) t.recurringId = ex.recurringId;
-                if (ex.recurringMonth) t.recurringMonth = ex.recurringMonth;
-              }
-            });
-          }
         }
       }
-    } catch (we) { /* Table may not exist yet */ }
+    }
+
     state.sbLastSync = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
     saveState(true);
     renderAll();
     if (!silent) {
       const recN = (state.recurringItems || []).length;
       const goalN = (state.savingsGoals || []).length;
-      showToast(`Pulled ${added} new tx · ${recN} recurring · ${goalN} goals`);
+      showToast(`Synced ${state.transactions.length} tx · ${recN} recurring · ${goalN} goals`);
     }
   } catch (err) {
     if (!silent) showToast(`Supabase pull failed: ${err.message}`, 'error');
@@ -134,28 +142,61 @@ async function sbPull(silent = false) {
 async function sbPush(txList = null, silent = false) {
   const client = initSupabaseClient();
   if (!client || !sbUser) { if (!silent) showToast('Sign in to Supabase first.', 'warn'); return; }
+  const isFullPush = txList === null;
   const list = txList || state.transactions;
   try {
-    const rows = list.map(t => ({
-      id: String(t.id),
-      user_id: sbUser.id,
-      date: t.date,
-      description: t.description,
-      type: t.type,
-      amount: Number(t.amount) || 0,
-      category: t.category || 'Other',
-      source: t.source || 'statement',
-      is_transfer: Boolean(t.isTransfer),
-      fingerprint: fingerprint(t)
-    }));
+    if (isFullPush) {
+      // Remove remote transactions that were deleted locally
+      const { data: remoteIdsData } = await client.from('transactions').select('id').eq('user_id', sbUser.id).range(0, 4999);
+      if (Array.isArray(remoteIdsData)) {
+        const localIdSet = new Set(list.map(t => String(t.id)));
+        const toDeleteIds = remoteIdsData.map(r => String(r.id)).filter(id => !localIdSet.has(id));
+        for (let i = 0; i < toDeleteIds.length; i += 200) {
+          await client.from('transactions').delete().in('id', toDeleteIds.slice(i, i + 200)).eq('user_id', sbUser.id);
+        }
+      }
+    }
+
+    const usedFps = new Set();
+    const rows = list.map(t => {
+      let fp = fingerprint(t);
+      if (usedFps.has(fp)) fp = `${fp}|${t.id}`;
+      usedFps.add(fp);
+      return {
+        id: String(t.id),
+        user_id: sbUser.id,
+        date: t.date,
+        description: t.description,
+        type: t.type,
+        amount: Number(t.amount) || 0,
+        category: t.category || 'Other',
+        source: t.source || 'statement',
+        is_transfer: Boolean(t.isTransfer),
+        fingerprint: fp
+      };
+    });
     const chunkSize = 500;
     for (let i = 0; i < rows.length; i += chunkSize) {
       const chunk = rows.slice(i, i + chunkSize);
-      const { error } = await client.from('transactions').upsert(chunk, { onConflict: 'user_id,fingerprint', ignoreDuplicates: true });
+      const { error } = isFullPush
+        ? await client.from('transactions').upsert(chunk, { onConflict: 'id', ignoreDuplicates: false })
+        : await client.from('transactions').upsert(chunk, { onConflict: 'user_id,fingerprint', ignoreDuplicates: true });
       if (error) throw error;
     }
     state.sbLastSync = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
     saveState(true);
+    if (isFullPush) {
+      const { data: remoteW } = await client.from('wealth_items').select('id, kind').eq('user_id', sbUser.id);
+      if (Array.isArray(remoteW)) {
+        const localWIds = new Set((state.wealthItems || []).map(w => String(w.id)));
+        const delWIds = remoteW
+          .filter(w => (w.kind === 'investment' || w.kind === 'loan') && !localWIds.has(String(w.id)))
+          .map(w => String(w.id));
+        for (let i = 0; i < delWIds.length; i += 100) {
+          await client.from('wealth_items').delete().in('id', delWIds.slice(i, i + 100)).eq('user_id', sbUser.id);
+        }
+      }
+    }
     if (Array.isArray(state.wealthItems) && state.wealthItems.length > 0) {
       const wRows = state.wealthItems.map(w => ({
         id: String(w.id), user_id: sbUser.id, kind: w.kind, name: w.name,

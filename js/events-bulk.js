@@ -28,9 +28,12 @@ function bindBulkEvents() {
     });
     saveState();
     if (changed.length > 0 && sbUser && sbClient && state.sbAutoSync !== false) {
-      sbClient.from('transactions').update({ category: cat }).in('id', changed.map(x => String(x.id))).eq('user_id', sbUser.id).then(({ error }) => {
-        if (error) showToast(`Supabase bulk update failed: ${error.message}`, 'warn');
-      });
+      const ids = changed.map(x => String(x.id));
+      for (let i = 0; i < ids.length; i += 100) {
+        sbClient.from('transactions').update({ category: cat }).in('id', ids.slice(i, i + 100)).eq('user_id', sbUser.id).then(({ error }) => {
+          if (error) showToast(`Supabase bulk update failed: ${error.message}`, 'warn');
+        });
+      }
     }
     renderAll();
     showToast(`Updated category to ${cat} for ${changed.length} transaction${changed.length === 1 ? '' : 's'}`);
@@ -60,9 +63,12 @@ function bindBulkEvents() {
     targets.forEach(t => { t.isTransfer = nextVal; });
     saveState();
     if (sbUser && sbClient && state.sbAutoSync !== false) {
-      sbClient.from('transactions').update({ is_transfer: nextVal }).in('id', targets.map(x => String(x.id))).eq('user_id', sbUser.id).then(({ error }) => {
-        if (error) showToast(`Supabase bulk update failed: ${error.message}`, 'warn');
-      });
+      const ids = targets.map(x => String(x.id));
+      for (let i = 0; i < ids.length; i += 100) {
+        sbClient.from('transactions').update({ is_transfer: nextVal }).in('id', ids.slice(i, i + 100)).eq('user_id', sbUser.id).then(({ error }) => {
+          if (error) showToast(`Supabase bulk update failed: ${error.message}`, 'warn');
+        });
+      }
     }
     renderAll();
     showToast(`${nextVal ? 'Excluded' : 'Included'} ${targets.length} transaction${targets.length === 1 ? '' : 's'} as transfer`);

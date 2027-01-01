@@ -76,9 +76,12 @@ function deleteTransactionsWithUndo(itemsToDelete) {
   }
   saveState();
   if (sbUser && sbClient && state.sbAutoSync !== false) {
-    sbClient.from('transactions').delete().in('id', Array.from(delIds)).eq('user_id', sbUser.id).then(({ error }) => {
-      if (error) showToast(`Supabase delete failed: ${error.message}`, 'warn');
-    });
+    const ids = Array.from(delIds);
+    for (let i = 0; i < ids.length; i += 100) {
+      sbClient.from('transactions').delete().in('id', ids.slice(i, i + 100)).eq('user_id', sbUser.id).then(({ error }) => {
+        if (error) showToast(`Supabase delete failed: ${error.message}`, 'warn');
+      });
+    }
   }
   renderAll();
   const baseLabel = snapshot.length === 1 ? 'Transaction deleted' : `${snapshot.length} transactions deleted`;

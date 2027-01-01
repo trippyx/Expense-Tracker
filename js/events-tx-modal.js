@@ -107,8 +107,13 @@ function bindTxModalEvents() {
   document.getElementById('btnCancelClear').addEventListener('click', () => document.getElementById('confirmModal').classList.add('hidden'));
   document.getElementById('btnConfirmClear').addEventListener('click', () => {
     state.transactions = [];
+    state.openingBalance = 0;
     state.duplicatesSkipped = 0;
     state.isDemo = false;
+    if (Array.isArray(state.recurringItems)) {
+      state.recurringItems.forEach(r => { r.lastLoggedMonth = ''; });
+    }
+    selectedTxIds.clear();
     saveState();
     if (sbUser && sbClient && state.sbAutoSync !== false) {
       sbClient.from('transactions').delete().eq('user_id', sbUser.id).then(({ error }) => {
