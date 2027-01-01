@@ -102,11 +102,18 @@ function renderGoals() {
   container.querySelectorAll('[data-goal-del]').forEach(btn => {
     btn.addEventListener('click', e => {
       const id = e.currentTarget.dataset.goalDel;
-      state.savingsGoals = (state.savingsGoals || []).filter(x => x.id !== id);
-      saveState();
-      renderGoals();
-      renderDashboardGoals();
-      showToast('Goal removed');
+      const goal = (state.savingsGoals || []).find(x => x.id === id);
+      requestConfirm(
+        'Delete savings goal?',
+        `Delete "${goal ? goal.name : 'this goal'}"?`,
+        () => {
+          state.savingsGoals = (state.savingsGoals || []).filter(x => x.id !== id);
+          saveState();
+          renderGoals();
+          renderDashboardGoals();
+          showToast('Goal removed');
+        }
+      );
     });
   });
 }
@@ -180,10 +187,17 @@ function renderIous() {
   container.querySelectorAll('[data-iou-del]').forEach(btn => {
     btn.addEventListener('click', e => {
       const id = e.currentTarget.dataset.iouDel;
-      state.ious = (state.ious || []).filter(x => x.id !== id);
-      saveState();
-      renderIous();
-      showToast('IOU removed');
+      const item = (state.ious || []).find(x => x.id === id);
+      requestConfirm(
+        'Delete split / IOU?',
+        `Delete split / IOU with "${item ? item.person : 'this person'}"?`,
+        () => {
+          state.ious = (state.ious || []).filter(x => x.id !== id);
+          saveState();
+          renderIous();
+          showToast('IOU removed');
+        }
+      );
     });
   });
 }

@@ -242,11 +242,18 @@ function renderRecurring() {
   document.querySelectorAll('#recTableBody [data-rec-del], #recMobileList [data-rec-del]').forEach(btn => {
     btn.addEventListener('click', e => {
       const id = e.currentTarget.dataset.recDel;
-      state.recurringItems = (state.recurringItems || []).filter(r => r.id !== id);
-      saveState();
-      renderRecurring();
-      renderDashboardRecurring();
-      showToast('Recurring item removed');
+      const rec = (state.recurringItems || []).find(r => r.id === id);
+      requestConfirm(
+        'Delete recurring item?',
+        `Delete "${rec ? rec.name : 'this item'}" from scheduled Bills, SIPs & EMIs?`,
+        () => {
+          state.recurringItems = (state.recurringItems || []).filter(r => r.id !== id);
+          saveState();
+          renderRecurring();
+          renderDashboardRecurring();
+          showToast('Recurring item removed');
+        }
+      );
     });
   });
 }

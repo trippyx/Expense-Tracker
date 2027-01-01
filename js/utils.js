@@ -98,6 +98,36 @@ function parseAmount(val) {
 
 const selectedTxIds = new Set();
 
+let pendingAppConfirmAction = null;
+let appConfirmBound = false;
+
+function requestConfirm(title, message, onConfirm, confirmLabel = 'Yes, Delete') {
+  const modal = document.getElementById('appConfirmModal');
+  if (!modal) {
+    if (confirm(message)) onConfirm();
+    return;
+  }
+  if (!appConfirmBound) {
+    appConfirmBound = true;
+    const close = () => {
+      pendingAppConfirmAction = null;
+      modal.classList.add('hidden');
+    };
+    document.getElementById('btnCancelAppConfirm').addEventListener('click', close);
+    document.getElementById('btnConfirmAppConfirm').addEventListener('click', () => {
+      const fn = pendingAppConfirmAction;
+      close();
+      if (typeof fn === 'function') fn();
+    });
+    modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  }
+  pendingAppConfirmAction = onConfirm;
+  document.getElementById('appConfirmTitle').textContent = title;
+  document.getElementById('appConfirmText').textContent = message;
+  document.getElementById('btnConfirmAppConfirm').textContent = confirmLabel;
+  modal.classList.remove('hidden');
+}
+
 function showToast(msg, tone = 'success', opts = null) {
   const container = document.getElementById('toastContainer');
   const div = document.createElement('div');

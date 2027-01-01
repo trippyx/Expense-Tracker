@@ -89,17 +89,24 @@ function bindDashboardEvents() {
       btn.addEventListener('click', e => {
         const id = e.currentTarget.dataset.bankDel;
         const target = (state.bankAccounts || []).find(x => x.id === id);
-        const delKey = target ? String(target.name || '').trim().toLowerCase() : '';
-        state.bankAccounts = (state.bankAccounts || []).filter(x => x.id !== id);
-        if (delKey) {
-          state.transactions.forEach(t => {
-            if (String(t.bank || '').trim().toLowerCase() === delKey) t.bank = '';
-          });
-        }
-        saveState();
-        renderAll();
-        renderBanksModalList();
-        showToast('Bank removed');
+        requestConfirm(
+          'Remove bank?',
+          `Remove "${target ? target.name : 'this bank'}"? Its transactions will become unassigned.`,
+          () => {
+            const delKey = target ? String(target.name || '').trim().toLowerCase() : '';
+            state.bankAccounts = (state.bankAccounts || []).filter(x => x.id !== id);
+            if (delKey) {
+              state.transactions.forEach(t => {
+                if (String(t.bank || '').trim().toLowerCase() === delKey) t.bank = '';
+              });
+            }
+            saveState();
+            renderAll();
+            renderBanksModalList();
+            showToast('Bank removed');
+          },
+          'Yes, Remove'
+        );
       });
     });
 

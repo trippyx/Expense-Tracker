@@ -3,11 +3,23 @@ function bindWealthEvents() {
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
+  const setWealthSection = (section = 'all') => {
+    document.querySelectorAll('#wealthSubNav [data-wealth-tab]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.wealthTab === section);
+    });
+    document.querySelectorAll('#tab-wealth [data-wealth-section]').forEach(sec => {
+      sec.classList.toggle('hidden', section !== 'all' && sec.dataset.wealthSection !== section);
+    });
+  };
+  document.querySelectorAll('#wealthSubNav [data-wealth-tab]').forEach(btn => {
+    btn.addEventListener('click', () => setWealthSection(btn.dataset.wealthTab));
+  });
+
   document.getElementById('btnViewAllTx').addEventListener('click', () => switchTab('transactions'));
-  document.getElementById('btnJumpInvestments').addEventListener('click', () => switchTab('wealth'));
-  document.getElementById('btnJumpLoans').addEventListener('click', () => switchTab('wealth'));
-  document.getElementById('btnJumpRecurring').addEventListener('click', () => switchTab('wealth'));
-  document.getElementById('btnJumpGoals').addEventListener('click', () => switchTab('wealth'));
+  document.getElementById('btnJumpInvestments').addEventListener('click', () => { switchTab('wealth'); setWealthSection('assets'); });
+  document.getElementById('btnJumpLoans').addEventListener('click', () => { switchTab('wealth'); setWealthSection('assets'); });
+  document.getElementById('btnJumpRecurring').addEventListener('click', () => { switchTab('wealth'); setWealthSection('recurring'); });
+  document.getElementById('btnJumpGoals').addEventListener('click', () => { switchTab('wealth'); setWealthSection('goals'); });
 
   document.querySelectorAll('[data-toggle-form]').forEach(btn => {
     btn.addEventListener('click', e => {

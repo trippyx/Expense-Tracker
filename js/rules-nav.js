@@ -51,10 +51,18 @@ function renderUpiChips() {
   container.querySelectorAll('.upi-chip-del').forEach(btn => {
     btn.addEventListener('click', e => {
       const id = e.currentTarget.dataset.id;
-      state.rules = state.rules.filter(r => r.id !== id);
-      saveState();
-      renderRules();
-      showToast('UPI handle removed');
+      const rule = state.rules.find(r => r.id === id);
+      requestConfirm(
+        'Remove UPI handle?',
+        `Remove personal UPI handle "${rule ? rule.keyword : 'this handle'}"?`,
+        () => {
+          state.rules = state.rules.filter(r => r.id !== id);
+          saveState();
+          renderRules();
+          showToast('UPI handle removed');
+        },
+        'Yes, Remove'
+      );
     });
   });
 }
@@ -81,10 +89,17 @@ function renderRules() {
   tbody.querySelectorAll('.rule-del-btn').forEach(btn => {
     btn.addEventListener('click', e => {
       const id = e.currentTarget.dataset.id;
-      state.rules = state.rules.filter(r => r.id !== id);
-      saveState();
-      renderRules();
-      showToast('Rule removed');
+      const rule = state.rules.find(r => r.id === id);
+      requestConfirm(
+        'Delete auto-rule?',
+        `Delete auto-categorization rule for "${rule ? rule.keyword : 'this rule'}"?`,
+        () => {
+          state.rules = state.rules.filter(r => r.id !== id);
+          saveState();
+          renderRules();
+          showToast('Rule removed');
+        }
+      );
     });
   });
   lucide.createIcons();
