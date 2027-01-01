@@ -51,30 +51,38 @@ function bindDashboardEvents() {
       container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No bank accounts added yet. Add HDFC, ICICI, SBI, etc. above.</p>';
       return;
     }
-    container.innerHTML = banks.map(b => `
+    container.innerHTML = banks.map(b => {
+      const netTx = Math.round((b.credits - b.debits) * 100) / 100;
+      return `
       <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-2">
         <div class="min-w-0">
           <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(b.name)}</p>
-          <p class="text-[11px] text-slate-500 tabular-nums">Current: <span class="font-semibold ${b.balance < 0 ? 'text-rose-600' : 'text-emerald-700'}">${b.balance < 0 ? '-' : ''}${formatINR(Math.abs(b.balance))}</span></p>
+          <p class="text-[11px] text-slate-500 tabular-nums">Net tx: ${netTx < 0 ? '-' : '+'}${formatINR(Math.abs(netTx))}</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          ${b.configured ? `
-            <input type="number" step="0.01" data-bank-open="${escapeHtml(b.id)}" class="w-24 px-2 py-1 rounded border border-slate-200 bg-white text-xs text-right tabular-nums" value="${b.opening}" title="Opening balance (₹)" />
-            <button type="button" data-bank-del="${escapeHtml(b.id)}" class="p-1 text-slate-400 hover:text-rose-600" title="Remove bank">×</button>
-          ` : `<span class="text-[10px] text-slate-400">From tx</span>`}
+          <input type="number" step="0.01" data-bank-name="${escapeHtml(b.name)}" data-bank-net="${netTx}" class="w-28 px-2 py-1 rounded border border-slate-200 bg-white text-xs font-semibold text-right tabular-nums" value="${b.balance}" title="Current balance (₹)" />
+          ${b.configured ? `<button type="button" data-bank-del="${escapeHtml(b.id)}" class="p-1 text-slate-400 hover:text-rose-600" title="Remove bank">×</button>` : ''}
         </div>
-      </div>
-    `).join('');
-    container.querySelectorAll('[data-bank-open]').forEach(inp => {
+      </div>`;
+    }).join('');
+    container.querySelectorAll('[data-bank-name]').forEach(inp => {
       inp.addEventListener('change', e => {
-        const b = (state.bankAccounts || []).find(x => x.id === e.currentTarget.dataset.bankOpen);
+        const bName = e.currentTarget.dataset.bankName;
+        const netTx = parseFloat(e.currentTarget.dataset.bankNet) || 0;
+        const targetBal = parseFloat(e.currentTarget.value);
+        if (isNaN(targetBal)) return;
+        if (!Array.isArray(state.bankAccounts)) state.bankAccounts = [];
+        let b = state.bankAccounts.find(x => x.name.toLowerCase() === bName.toLowerCase());
+        const nextOpening = Math.round((targetBal - netTx) * 100) / 100;
         if (b) {
-          b.openingBalance = parseFloat(e.currentTarget.value) || 0;
-          saveState();
-          renderDashboard();
-          renderBanksModalList();
-          showToast(`Updated ${b.name} opening balance`);
+          b.openingBalance = nextOpening;
+        } else {
+          state.bankAccounts.push({ id: 'bank_' + Date.now(), name: bName, openingBalance: nextOpening });
         }
+        saveState();
+        renderDashboard();
+        renderBanksModalList();
+        showToast(`Set ${bName} balance to ${formatINR(targetBal)}`);
       });
     });
     container.querySelectorAll('[data-bank-del]').forEach(btn => {
@@ -130,16 +138,22 @@ function bindDashboardEvents() {
   document.getElementById('addBankForm').addEventListener('submit', e => {
     e.preventDefault();
     const name = document.getElementById('bankNameInput').value.trim();
-    const openingBalance = parseFloat(document.getElementById('bankOpeningInput').value) || 0;
+    const rawBal = document.getElementById('bankOpeningInput').value;
     if (!name) return;
     if (!Array.isArray(state.bankAccounts)) state.bankAccounts = [];
-    const existing = state.bankAccounts.find(b => b.name.toLowerCase() === name.toLowerCase());
+    const normKey = name.toLowerCase();
+    const asOf = state.balanceAsOfDate || '';
+    const netTx = (asOf ? state.transactions.filter(t => t.date >= asOf) : state.transactions)
+      .filter(t => !t.isTransfer && String(t.bank || '').trim().toLowerCase() === normKey)
+      .reduce((s, t) => s + (t.type === 'credit' ? Number(t.amount) || 0 : -(Number(t.amount) || 0)), 0);
+    const hasTarget = rawBal !== '' && !isNaN(parseFloat(rawBal));
+    const openingBalance = hasTarget ? Math.round((parseFloat(rawBal) - netTx) * 100) / 100 : 0;
+    const existing = state.bankAccounts.find(b => b.name.toLowerCase() === normKey);
     if (existing) {
-      existing.openingBalance = openingBalance;
+      if (hasTarget) existing.openingBalance = openingBalance;
     } else {
       state.bankAccounts.push({ id: 'bank_' + Date.now(), name, openingBalance });
     }
-    const normKey = name.toLowerCase();
     state.transactions.forEach(t => {
       if (String(t.bank || '').trim().toLowerCase() === normKey) t.bank = existing ? existing.name : name;
     });

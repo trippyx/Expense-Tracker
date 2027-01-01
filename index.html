@@ -1436,7 +1436,7 @@ create policy "own_wealth_all" on public.wealth_items
       <div class="flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-base font-bold text-slate-900">Bank-Wise Balances</h3>
-          <p class="text-[11px] text-slate-500">Add banks &amp; opening balances to see per-bank live totals.</p>
+          <p class="text-[11px] text-slate-500">Set each bank's current balance; new entries adjust it automatically.</p>
         </div>
         <button id="btnCloseBanksModal" type="button"
           class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
@@ -1446,7 +1446,7 @@ create policy "own_wealth_all" on public.wealth_items
       <form id="addBankForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 shrink-0">
         <input id="bankNameInput" type="text" required placeholder="e.g. HDFC / ICICI / SBI"
           class="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="bankOpeningInput" type="number" step="0.01" placeholder="Opening (₹)"
+        <input id="bankOpeningInput" type="number" step="0.01" placeholder="Current Bal (₹)"
           class="sm:col-span-4 px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <button type="submit"
           class="sm:col-span-3 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 whitespace-nowrap">+
