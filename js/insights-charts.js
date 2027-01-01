@@ -134,27 +134,45 @@ function renderCharts(list) {
   const incData = allMonths.length ? allMonths.map(m => state.transactions.filter(t => monthKey(t.date) === m && t.type === 'credit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0)) : [0];
   const expData = allMonths.length ? allMonths.map(m => state.transactions.filter(t => monthKey(t.date) === m && t.type === 'debit' && !t.isTransfer).reduce((s, t) => s + t.amount, 0)) : [0];
 
+  const isDark = document.documentElement.classList.contains('dark');
+  const glassTooltip = {
+    backgroundColor: isDark ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.94)',
+    titleColor: isDark ? '#f8fafc' : '#0f172a',
+    bodyColor: isDark ? '#cbd5e1' : '#334155',
+    borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.1)',
+    borderWidth: 1,
+    padding: 10,
+    cornerRadius: 10,
+    displayColors: true,
+    boxPadding: 4
+  };
+
   const ctxBar = document.getElementById('cashflowChart').getContext('2d');
   if (cashflowChartInst) cashflowChartInst.destroy();
+  const incGrad = ctxBar.createLinearGradient ? ctxBar.createLinearGradient(0, 0, 0, 260) : null;
+  if (incGrad) { incGrad.addColorStop(0, '#10b981'); incGrad.addColorStop(1, 'rgba(16, 185, 129, 0.68)'); }
+  const expGrad = ctxBar.createLinearGradient ? ctxBar.createLinearGradient(0, 0, 0, 260) : null;
+  if (expGrad) { expGrad.addColorStop(0, '#f43f5e'); expGrad.addColorStop(1, 'rgba(244, 63, 94, 0.68)'); }
+
   cashflowChartInst = new Chart(ctxBar, {
     type: 'bar',
     data: {
       labels,
       datasets: [
-        { label: 'Income', data: incData, backgroundColor: '#10b981', borderRadius: 6, maxBarThickness: 36 },
-        { label: 'Expenses', data: expData, backgroundColor: '#f43f5e', borderRadius: 6, maxBarThickness: 36 }
+        { label: 'Income', data: incData, backgroundColor: incGrad || '#10b981', borderRadius: 8, maxBarThickness: 36 },
+        { label: 'Expenses', data: expData, backgroundColor: expGrad || '#f43f5e', borderRadius: 8, maxBarThickness: 36 }
       ]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'top', align: 'end', labels: { color: document.documentElement.classList.contains('dark') ? '#cbd5e1' : '#334155', boxWidth: 10, font: { size: 11 } } },
-        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatINR(ctx.raw)}` } }
+        legend: { position: 'top', align: 'end', labels: { color: isDark ? '#cbd5e1' : '#334155', boxWidth: 10, usePointStyle: true, pointStyle: 'circle', font: { size: 11 } } },
+        tooltip: { ...glassTooltip, callbacks: { label: ctx => `${ctx.dataset.label}: ${formatINR(ctx.raw)}` } }
       },
       scales: {
-        y: { beginAtZero: true, ticks: { color: document.documentElement.classList.contains('dark') ? '#94a3b8' : '#64748b', callback: v => '₹' + (v >= 1000 ? (v / 1000) + 'k' : v), font: { size: 11 } }, grid: { color: document.documentElement.classList.contains('dark') ? '#1e293b' : '#f1f5f9' } },
-        x: { grid: { display: false }, ticks: { color: document.documentElement.classList.contains('dark') ? '#94a3b8' : '#64748b', font: { size: 11 } } }
+        y: { beginAtZero: true, border: { display: false }, ticks: { color: isDark ? '#94a3b8' : '#64748b', callback: v => '₹' + (v >= 1000 ? (v / 1000) + 'k' : v), font: { size: 11 } }, grid: { color: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.05)' } },
+        x: { border: { display: false }, grid: { display: false }, ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { size: 11 } } }
       }
     }
   });
@@ -175,15 +193,16 @@ function renderCharts(list) {
     type: 'doughnut',
     data: {
       labels: dLabels,
-      datasets: [{ data: dVals, backgroundColor: dCols, borderWidth: 2, borderColor: document.documentElement.classList.contains('dark') ? '#0f172a' : '#ffffff' }]
+      datasets: [{ data: dVals, backgroundColor: dCols, borderWidth: 2, borderColor: isDark ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.9)' }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '62%',
+      cutout: '64%',
       plugins: {
-        legend: { position: 'bottom', labels: { color: document.documentElement.classList.contains('dark') ? '#cbd5e1' : '#334155', boxWidth: 9, padding: 10, font: { size: 11 } } },
+        legend: { position: 'bottom', labels: { color: isDark ? '#cbd5e1' : '#334155', boxWidth: 9, usePointStyle: true, pointStyle: 'circle', padding: 10, font: { size: 11 } } },
         tooltip: {
+          ...glassTooltip,
           callbacks: {
             label: ctx => catEntries.length ? `${ctx.label}: ${formatINR(ctx.raw)}` : 'No expense data'
           }

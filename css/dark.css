@@ -1,7 +1,16 @@
 }
 .table-scroll::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgba(148, 163, 184, 0.45);
   border-radius: 9999px;
+}
+html.dark .table-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+}
+html.dark table thead {
+  background-color: rgba(15, 23, 42, 0.55) !important;
+}
+html.dark table tbody tr:hover {
+  background-color: rgba(52, 211, 153, 0.06);
 }
 .toast-enter {
   animation: slideUp 0.2s ease-out;

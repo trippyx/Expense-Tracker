@@ -91,12 +91,24 @@ function renderRules() {
 }
 
 // ============== NAVIGATION ==============
+function updateDesktopLiquidPill() {
+  const pill = document.getElementById('desktopLiquidPill');
+  const nav = document.getElementById('mainNav');
+  if (!pill || !nav) return;
+  const activeBtn = nav.querySelector('.tab-btn.active');
+  if (!activeBtn || !activeBtn.offsetWidth) return;
+  pill.style.width = `${activeBtn.offsetWidth}px`;
+  pill.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+  pill.style.opacity = '1';
+}
+
 function switchTab(name) {
   document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
   document.getElementById(`tab-${name}`).classList.remove('hidden');
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === name);
   });
+  updateDesktopLiquidPill();
   const isMoreTab = name === 'gmail' || name === 'rules';
   document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
     const active = btn.dataset.more ? isMoreTab : btn.dataset.tab === name;
@@ -114,4 +126,28 @@ function switchTab(name) {
   if (name === 'dashboard') renderDashboard();
   lucide.createIcons();
 }
+
+window.addEventListener('resize', updateDesktopLiquidPill);
+document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(updateDesktopLiquidPill));
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
+  const keyTabMap = { '1': 'dashboard', '2': 'transactions', '3': 'wealth', '4': 'upload', '5': 'gmail', '6': 'rules' };
+  if (keyTabMap[e.key]) {
+    e.preventDefault();
+    switchTab(keyTabMap[e.key]);
+  } else if (e.key === 'n' || e.key === 'N') {
+    const addBtn = document.getElementById('btnAddDesktop');
+    if (addBtn) {
+      e.preventDefault();
+      addBtn.click();
+    }
+  } else if (e.key === '/') {
+    e.preventDefault();
+    switchTab('transactions');
+    const search = document.getElementById('txSearch');
+    if (search) setTimeout(() => search.focus(), 50);
+  }
+});
 
