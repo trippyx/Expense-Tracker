@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rupeeflow-v5';
+const CACHE_NAME = 'rupeeflow-v9';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './css/base.css', './css/dark.css', './js/constants.js', './js/state.js', './js/utils.js', './js/tx-actions.js', './js/dashboard.js', './js/recurring.js', './js/goals-ious.js', './js/insights-charts.js', './js/transactions.js', './js/rules-nav.js', './js/wealth-sync.js', './js/wealth.js', './js/mapper.js', './js/pdf-parser.js', './js/excel-decrypt.js', './js/files-email.js', './js/supabase-sync.js', './js/export.js', './js/events-wealth.js', './js/events-dash.js', './js/events-calc.js', './js/events-sync.js', './js/events-bulk.js', './js/tx-modal-helpers.js', './js/events-tx-modal.js', './js/events-upload.js', './js/events.js', './js/theme.js', './js/pwa-init.js'];
 
 self.addEventListener('install', (event) => {
