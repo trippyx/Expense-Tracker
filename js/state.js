@@ -40,8 +40,8 @@ let appStateSyncTimer = null;
 function buildAppStateBundle() {
   const loanExtras = {};
   (Array.isArray(state.wealthItems) ? state.wealthItems : []).forEach(w => {
-    if (w.kind === 'loan' && (Number(w.rate) > 0 || Number(w.dueDay) > 0)) {
-      loanExtras[String(w.id)] = { rate: Number(w.rate) || 0, dueDay: Number(w.dueDay) || 0 };
+    if ((w.kind === 'loan' && (Number(w.rate) > 0 || Number(w.dueDay) > 0)) || w.bank) {
+      loanExtras[String(w.id)] = { rate: Number(w.rate) || 0, dueDay: Number(w.dueDay) || 0, bank: w.bank || '' };
     }
   });
   const txExtras = {};

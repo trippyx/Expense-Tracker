@@ -30,6 +30,7 @@ function syncLoanToRecurring(loan) {
     if (existing) {
       existing.amount = emi;
       existing.day = dueDay;
+      if (loan.bank !== undefined) existing.bank = loan.bank || '';
     } else {
       state.recurringItems.push({
         id: 'rec_loan_' + Date.now(),
@@ -38,6 +39,7 @@ function syncLoanToRecurring(loan) {
         day: dueDay,
         type: 'debit',
         category: 'Loan',
+        bank: loan.bank || '',
         linkedWealthId: loan.id,
         autoFromLoan: true,
         lastLoggedMonth: ''

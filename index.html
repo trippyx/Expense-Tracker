@@ -656,7 +656,7 @@
 
           <form id="addInvForm" class="hidden md:grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input id="invName" type="text" required placeholder="e.g. Nifty 50 SIP"
-              class="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              class="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <select id="invCat"
               class="sm:col-span-3 px-2 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="Mutual Fund">Mutual Fund</option>
@@ -668,7 +668,12 @@
               <option value="Other">Other</option>
             </select>
             <input id="invAmount" type="number" step="0.01" min="0" required placeholder="Value (₹)"
-              class="sm:col-span-3 px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <select id="invBank"
+              class="sm:col-span-3 px-2 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              title="Optional linked bank">
+              <option value="">— Unassigned —</option>
+            </select>
             <button type="submit"
               class="sm:col-span-1 px-2 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 flex items-center justify-center"
               title="Add investment">+</button>
@@ -681,6 +686,7 @@
                 <tr>
                   <th class="px-3 py-2 font-semibold">Asset</th>
                   <th class="px-3 py-2 font-semibold">Type</th>
+                  <th class="px-3 py-2 font-semibold">Bank</th>
                   <th class="px-3 py-2 font-semibold text-right">Current Value (₹)</th>
                   <th class="px-2 py-2"></th>
                 </tr>
@@ -742,28 +748,34 @@
               <input id="loanAmount" type="number" step="0.01" min="0" required placeholder="e.g. 250000"
                 class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
             </div>
-            <div class="sm:col-span-4">
+            <div class="sm:col-span-3">
               <label for="loanEmi"
                 class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">EMI / mo
                 (₹)</label>
               <input id="loanEmi" type="number" step="0.01" min="0" placeholder="e.g. 12000"
                 class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
             </div>
-            <div class="sm:col-span-3">
+            <div class="sm:col-span-2">
               <label for="loanRate"
-                class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Rate %
-                (opt)</label>
-              <input id="loanRate" type="number" step="0.01" min="0" max="100" placeholder="e.g. 9.5"
-                class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
+                class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Rate %</label>
+              <input id="loanRate" type="number" step="0.01" min="0" max="100" placeholder="9.5"
+                class="w-full px-2 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
                 title="Optional annual interest rate (% p.a.)" />
             </div>
-            <div class="sm:col-span-3">
+            <div class="sm:col-span-2">
               <label for="loanDueDay"
-                class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Due Day
-                (1–31)</label>
-              <input id="loanDueDay" type="number" min="1" max="31" placeholder="e.g. 5"
-                class="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
+                class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Due Day</label>
+              <input id="loanDueDay" type="number" min="1" max="31" placeholder="5"
+                class="w-full px-2 py-2 rounded-lg border border-slate-200 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500"
                 title="Monthly deduction day (1-31)" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="loanBank"
+                class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Bank (Opt)</label>
+              <select id="loanBank"
+                class="w-full px-2 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <option value="">— Unassigned —</option>
+              </select>
             </div>
             <div class="sm:col-span-2 flex items-end">
               <button type="submit"
@@ -1436,7 +1448,8 @@ create policy "own_wealth_all" on public.wealth_items
       <div class="flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-base font-bold text-slate-900">Bank-Wise Balances</h3>
-          <p class="text-[11px] text-slate-500">Set each bank's current balance; new entries adjust it automatically.</p>
+          <p class="text-[11px] text-slate-500">Set each bank's current balance; new entries adjust it automatically.
+          </p>
         </div>
         <button id="btnCloseBanksModal" type="button"
           class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">

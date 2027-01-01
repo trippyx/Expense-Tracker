@@ -97,7 +97,8 @@ async function sbPull(silent = false) {
           return {
             id: String(w.id), kind: w.kind, name: String(w.name), category: String(w.category || 'Other'),
             amount: Number(w.amount) || 0, emi: Number(w.emi) || 0,
-            rate: Number(extra.rate) || 0, dueDay: Number(extra.dueDay) || 0
+            rate: Number(extra.rate) || 0, dueDay: Number(extra.dueDay) || 0,
+            bank: extra.bank || ''
           };
         });
       if (bundle) {

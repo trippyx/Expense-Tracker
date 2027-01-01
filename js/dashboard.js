@@ -181,7 +181,7 @@ function populateBankSelects() {
   const names = Array.from(seen.values());
   const opts = `<option value="">— Unassigned —</option>` +
     names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-  ['mBank', 'mapBankAccount', 'recBank', 'txBulkBankSelect'].forEach(id => {
+  ['mBank', 'mapBankAccount', 'recBank', 'txBulkBankSelect', 'loanBank', 'invBank'].forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
     const prev = sel.value;

@@ -78,8 +78,9 @@ html.dark .bg-slate-50\/80 {
 html.dark .bg-slate-100 {
   background-color: #1e293b !important;
 }
-html.dark .bg-slate-200 {
-  background-color: #334155 !important;
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/70 {
+  background-color: rgba(51, 65, 85, 0.78) !important;
 }
 html.dark .bg-indigo-50\/30,
 html.dark .bg-indigo-50 {

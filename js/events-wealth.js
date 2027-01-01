@@ -107,8 +107,9 @@ function bindWealthEvents() {
     const name = document.getElementById('invName').value.trim();
     const category = document.getElementById('invCat').value;
     const amount = Math.max(0, parseFloat(document.getElementById('invAmount').value) || 0);
+    const bank = document.getElementById('invBank') ? document.getElementById('invBank').value : '';
     if (!name) return;
-    const item = { id: 'inv_' + Date.now(), kind: 'investment', name, category, amount, emi: 0 };
+    const item = { id: 'inv_' + Date.now(), kind: 'investment', name, category, amount, emi: 0, bank };
     if (!Array.isArray(state.wealthItems)) state.wealthItems = [];
     state.wealthItems.push(item);
     syncLoanToRecurring(item);
@@ -128,8 +129,9 @@ function bindWealthEvents() {
     const rate = Math.max(0, Math.min(100, parseFloat(document.getElementById('loanRate').value) || 0));
     const rawDay = parseInt(document.getElementById('loanDueDay').value, 10);
     const dueDay = rawDay > 0 ? Math.min(31, Math.max(1, rawDay)) : 0;
+    const bank = document.getElementById('loanBank') ? document.getElementById('loanBank').value : '';
     if (!name) return;
-    const item = { id: 'loan_' + Date.now(), kind: 'loan', name, category, amount, emi, rate, dueDay };
+    const item = { id: 'loan_' + Date.now(), kind: 'loan', name, category, amount, emi, rate, dueDay, bank };
     if (!Array.isArray(state.wealthItems)) state.wealthItems = [];
     state.wealthItems.push(item);
     syncLoanToRecurring(item);

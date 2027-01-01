@@ -20,6 +20,16 @@ function requestLogRecurring(id) {
   document.getElementById('recLogConfirmModal').classList.remove('hidden');
 }
 
+function getRecurringBank(r) {
+  if (!r) return '';
+  if (r.bank && String(r.bank).trim()) return String(r.bank).trim();
+  if (r.linkedWealthId && Array.isArray(state.wealthItems)) {
+    const w = state.wealthItems.find(x => x.id === r.linkedWealthId);
+    if (w && w.bank && String(w.bank).trim()) return String(w.bank).trim();
+  }
+  return '';
+}
+
 function logRecurringItem(id) {
   const list = Array.isArray(state.recurringItems) ? state.recurringItems : [];
   const item = list.find(r => r.id === id);
@@ -39,7 +49,7 @@ function logRecurringItem(id) {
     amount,
     type: item.type || 'debit',
     category: item.category || 'Bills & Utilities',
-    bank: item.bank || '',
+    bank: getRecurringBank(item),
     isTransfer: false,
     source: 'manual',
     recurringId: item.id,
@@ -113,12 +123,14 @@ function renderDashboardRecurring() {
   listEl.innerHTML = pending.slice(0, 6).map(r => {
     const dueDay = Number(r.day) || 1;
     const isDueOrPast = todayDay >= dueDay;
+    const bankName = getRecurringBank(r);
     return `
     <div class="shrink-0 w-56 sm:w-auto rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
       <div class="min-w-0">
-        <p class="text-xs font-semibold text-slate-900 truncate flex items-center gap-1.5">
+        <p class="text-xs font-semibold text-slate-900 flex items-center gap-1.5 min-w-0">
           <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isDueOrPast ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
           <span class="truncate">${escapeHtml(r.name)}</span>
+          ${bankName ? `<span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700 font-semibold">${escapeHtml(bankName)}</span>` : ''}
         </p>
         <p class="text-[11px] text-slate-500 tabular-nums mt-0.5">Day ${dueDay} · <span class="font-semibold text-slate-700">${formatINR(r.amount)}</span></p>
       </div>
@@ -167,6 +179,7 @@ function renderRecurring() {
   if (mobileList) {
     mobileList.innerHTML = sorted.map(r => {
       const isLogged = r.lastLoggedMonth === curMonth;
+      const bankName = getRecurringBank(r);
       return `
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
@@ -174,7 +187,7 @@ function renderRecurring() {
             <button type="button" data-rec-del="${escapeHtml(r.id)}" class="text-slate-400 hover:text-rose-600 p-1 shrink-0" title="Delete">×</button>
           </div>
           <div class="flex items-center justify-between gap-2">
-            <div class="text-xs text-slate-500">Day ${Number(r.day) || 1} · ${escapeHtml(r.category || 'Bills & Utilities')}</div>
+            <div class="text-xs text-slate-500">Day ${Number(r.day) || 1} · ${escapeHtml(r.category || 'Bills & Utilities')}${bankName ? ` · <span class="font-semibold text-slate-700">${escapeHtml(bankName)}</span>` : ''}</div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="text-sm font-bold tabular-nums ${r.type === 'credit' ? 'text-emerald-600' : 'text-slate-900'}">${r.type === 'credit' ? '+' : ''}${formatINR(r.amount)}</span>
               ${isLogged
@@ -187,13 +200,14 @@ function renderRecurring() {
   }
   tbody.innerHTML = sorted.map(r => {
     const isLogged = r.lastLoggedMonth === curMonth;
+    const bankName = getRecurringBank(r);
     return `
       <tr>
         <td class="px-3 py-1.5">
           <input type="text" data-rec-name="${escapeHtml(r.id)}" class="rec-name-input w-full min-w-[130px] px-2 py-1 rounded border border-transparent hover:border-slate-200 focus:border-indigo-400 bg-transparent focus:bg-white text-xs font-medium text-slate-800 focus:outline-none" value="${escapeHtml(r.name)}" title="Click to edit name" />
         </td>
         <td class="px-3 py-2 text-slate-500">Day ${Number(r.day) || 1}</td>
-        <td class="px-3 py-2 text-slate-500">${escapeHtml(r.category || 'Bills & Utilities')}</td>
+        <td class="px-3 py-2 text-slate-500">${escapeHtml(r.category || 'Bills & Utilities')}${bankName ? ` <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${escapeHtml(bankName)}</span>` : ''}</td>
         <td class="px-3 py-2 text-right font-semibold tabular-nums ${r.type === 'credit' ? 'text-emerald-600' : 'text-slate-900'}">${r.type === 'credit' ? '+' : ''}${formatINR(r.amount)}</td>
         <td class="px-3 py-2 text-center">
           ${isLogged

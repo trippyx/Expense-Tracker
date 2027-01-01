@@ -16,23 +16,33 @@ function renderWealth() {
   document.getElementById('loanEmiSubtitle').textContent = `Total monthly EMI: ${formatINR(emiSum)}`;
   document.getElementById('wealthTabNetWorth').textContent = (nw < 0 ? '-' : '') + formatINR(Math.abs(nw));
 
+  const bankNames = Array.from(new Set([
+    ...(Array.isArray(state.bankAccounts) ? state.bankAccounts.map(b => b.name) : []),
+    ...state.transactions.map(t => (t.bank || '').trim()).filter(Boolean)
+  ]));
+  const buildBankOpts = (selected) => `<option value="">— Bank —</option>` +
+    bankNames.map(n => `<option value="${escapeHtml(n)}" ${selected === n ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+
   const invBody = document.getElementById('invTableBody');
   const invMobile = document.getElementById('invMobileList');
   if (invs.length === 0) {
-    invBody.innerHTML = '<tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">No investments added yet.</td></tr>';
+    invBody.innerHTML = '<tr><td colspan="5" class="px-3 py-6 text-center text-slate-400">No investments added yet.</td></tr>';
     if (invMobile) invMobile.innerHTML = '<div class="py-5 text-center text-xs text-slate-400">No investments added yet.</div>';
   } else {
     if (invMobile) {
       invMobile.innerHTML = invs.map(w => `
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-2.5">
-          <div class="min-w-0">
-            <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(w.name)}</p>
-            <p class="text-xs text-slate-500">${escapeHtml(w.category)}</p>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(w.name)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(w.category)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-amt-input w-24 sm:w-28 text-right px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-semibold tabular-nums" value="${Number(w.amount) || 0}" />
+              <button type="button" data-id="${escapeHtml(w.id)}" class="wealth-del-btn p-1.5 text-slate-400 hover:text-rose-600" title="Remove">×</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-amt-input w-24 sm:w-28 text-right px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-semibold tabular-nums" value="${Number(w.amount) || 0}" />
-            <button type="button" data-id="${escapeHtml(w.id)}" class="wealth-del-btn p-1.5 text-slate-400 hover:text-rose-600" title="Remove">×</button>
-          </div>
+          <select data-id="${escapeHtml(w.id)}" class="wealth-bank-select w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs text-slate-800">${buildBankOpts(w.bank)}</select>
         </div>
       `).join('');
     }
@@ -40,6 +50,9 @@ function renderWealth() {
       <tr>
         <td class="px-3 py-2 font-medium text-slate-900">${escapeHtml(w.name)}</td>
         <td class="px-3 py-2 text-slate-500">${escapeHtml(w.category)}</td>
+        <td class="px-3 py-2">
+          <select data-id="${escapeHtml(w.id)}" class="wealth-bank-select w-full min-w-[100px] px-1.5 py-1 rounded border border-slate-200 bg-white text-xs text-slate-800">${buildBankOpts(w.bank)}</select>
+        </td>
         <td class="px-3 py-2 text-right">
           <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-amt-input w-28 text-right px-2 py-1 rounded border border-slate-200 text-xs tabular-nums" value="${Number(w.amount) || 0}" />
         </td>
@@ -81,6 +94,7 @@ function renderWealth() {
   } else {
     loanBody.innerHTML = loans.map(w => {
       const emiInfo = calcEmisLeft(w.amount, w.emi, w.rate, w.dueDay);
+      const bankOpts = buildBankOpts(w.bank);
       return `
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -93,7 +107,7 @@ function renderWealth() {
               <button type="button" data-id="${escapeHtml(w.id)}" class="wealth-del-btn p-1 rounded text-slate-400 hover:text-rose-600" title="Remove">×</button>
             </div>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
             <div>
               <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Balance (₹)</label>
               <input type="number" step="0.01" min="0" data-id="${escapeHtml(w.id)}" class="wealth-amt-input w-full px-2 py-1 rounded border border-slate-200 bg-white text-xs tabular-nums" value="${Number(w.amount) || 0}" />
@@ -109,6 +123,10 @@ function renderWealth() {
             <div>
               <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Due Day</label>
               <input type="number" min="1" max="31" data-id="${escapeHtml(w.id)}" class="wealth-day-input w-full px-2 py-1 rounded border border-slate-200 bg-white text-xs tabular-nums" value="${Number(w.dueDay) || ''}" placeholder="—" />
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Bank</label>
+              <select data-id="${escapeHtml(w.id)}" class="wealth-bank-select w-full px-1.5 py-1 rounded border border-slate-200 bg-white text-xs text-slate-800">${bankOpts}</select>
             </div>
           </div>
         </div>
@@ -165,6 +183,26 @@ function renderWealth() {
         renderDashboard();
         renderWealth();
         showToast('Updated deduction day');
+      }
+    });
+  });
+  document.querySelectorAll('.wealth-bank-select').forEach(sel => {
+    sel.addEventListener('change', e => {
+      const item = state.wealthItems.find(x => x.id === e.target.dataset.id);
+      if (item) {
+        item.bank = e.target.value || '';
+        if (Array.isArray(state.recurringItems)) {
+          state.recurringItems.forEach(r => {
+            if (r.linkedWealthId === item.id) r.bank = item.bank;
+          });
+        }
+        if ((Number(item.emi) || 0) > 0 && (Number(item.dueDay) || 0) > 0) {
+          syncLoanToRecurring(item);
+        }
+        saveState();
+        renderDashboard();
+        renderWealth();
+        showToast(item.bank ? `Linked ${item.name} to ${item.bank}` : `Cleared bank on ${item.name}`);
       }
     });
   });
