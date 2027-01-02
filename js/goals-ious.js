@@ -30,6 +30,8 @@ function renderDashboardGoals() {
   }).join('');
 }
 
+const editingGoalIds = new Set();
+
 function renderGoals() {
   const container = document.getElementById('goalsListBody');
   if (!container) return;
@@ -49,6 +51,7 @@ function renderGoals() {
     const remaining = Math.max(0, target - saved);
     const deadlineTxt = g.deadline ? ` · Target ${formatDateShort(g.deadline)}` : '';
     const statusTxt = remaining === 0 ? 'Goal reached!' : `${formatINR(remaining)} to go${deadlineTxt}`;
+    const isEditing = editingGoalIds.has(g.id);
     return `
       <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
         <div class="flex items-start justify-between gap-2">
@@ -57,7 +60,8 @@ function renderGoals() {
             <p class="text-[11px] ${remaining === 0 ? 'text-emerald-600 font-semibold' : 'text-slate-500'}">${escapeHtml(statusTxt)}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${pct >= 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700'}">${pct}%</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${pct >= 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200/70 text-slate-700'}">${pct}%</span>
+            <button type="button" data-goal-edit="${escapeHtml(g.id)}" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border border-slate-200 text-slate-600 hover:text-slate-900">${isEditing ? 'Done' : 'Edit'}</button>
             <button type="button" data-goal-del="${escapeHtml(g.id)}" class="p-1 text-slate-400 hover:text-rose-600" title="Remove goal">×</button>
           </div>
         </div>
@@ -65,15 +69,34 @@ function renderGoals() {
           <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
         </div>
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 text-xs">
-            <span class="text-[11px] text-slate-500">Saved:</span>
-            <input type="number" step="0.01" min="0" data-goal-saved="${escapeHtml(g.id)}" class="w-24 px-2 py-1 rounded border border-slate-200 bg-white text-xs font-semibold tabular-nums" value="${saved}" />
-            <span class="text-[11px] text-slate-500">/ ${formatINR(target)}</span>
+          <div class="flex items-center gap-1.5 text-xs tabular-nums">
+            ${isEditing
+              ? `<span class="text-[11px] text-slate-500">Saved:</span><input type="number" step="0.01" min="0" data-goal-saved="${escapeHtml(g.id)}" class="w-24 px-2 py-1 rounded border border-slate-200 bg-white text-xs font-semibold tabular-nums" value="${saved}" /><span class="text-[11px] text-slate-500">/ ${formatINR(target)}</span>`
+              : `<span class="font-bold text-slate-900">${formatINR(saved)}</span> <span class="text-[11px] text-slate-500">of ${formatINR(target)}</span>`}
           </div>
           <button type="button" data-goal-topup="${escapeHtml(g.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold whitespace-nowrap">+ ₹1,000</button>
         </div>
       </div>`;
   }).join('');
+
+  container.querySelectorAll('[data-goal-edit]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const id = e.currentTarget.dataset.goalEdit;
+      if (editingGoalIds.has(id)) {
+        const inp = container.querySelector(`[data-goal-saved="${id}"]`);
+        const g = (state.savingsGoals || []).find(x => x.id === id);
+        if (g && inp) {
+          g.saved = Math.max(0, parseFloat(inp.value) || 0);
+          saveState();
+          renderDashboardGoals();
+        }
+        editingGoalIds.delete(id);
+      } else {
+        editingGoalIds.add(id);
+      }
+      renderGoals();
+    });
+  });
 
   container.querySelectorAll('[data-goal-saved]').forEach(inp => {
     inp.addEventListener('change', e => {
@@ -81,7 +104,6 @@ function renderGoals() {
       if (g) {
         g.saved = Math.max(0, parseFloat(e.currentTarget.value) || 0);
         saveState();
-        renderGoals();
         renderDashboardGoals();
         showToast(`Updated "${g.name}"`);
       }

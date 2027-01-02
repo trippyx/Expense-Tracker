@@ -175,65 +175,95 @@ function renderRecurring() {
   }
 
   const curMonth = currentMonthStr();
+  const todayDay = new Date().getDate();
   const sorted = items.slice().sort((a, b) => (Number(a.day) || 1) - (Number(b.day) || 1));
   if (mobileList) {
     mobileList.innerHTML = sorted.map(r => {
       const isLogged = r.lastLoggedMonth === curMonth;
+      const dueDay = Number(r.day) || 1;
+      const isDueOrPast = !isLogged && todayDay >= dueDay;
       const bankName = getRecurringBank(r);
       return `
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <input type="text" data-rec-name="${escapeHtml(r.id)}" class="rec-name-input flex-1 min-w-0 px-1.5 py-0.5 rounded border border-transparent focus:border-indigo-400 bg-transparent focus:bg-white text-sm font-bold text-slate-900 focus:outline-none" value="${escapeHtml(r.name)}" />
-            <button type="button" data-rec-del="${escapeHtml(r.id)}" class="text-slate-400 hover:text-rose-600 p-1 shrink-0" title="Delete">×</button>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-xs text-slate-500">Day ${Number(r.day) || 1} · ${escapeHtml(r.category || 'Bills & Utilities')}${bankName ? ` · <span class="font-semibold text-slate-700">${escapeHtml(bankName)}</span>` : ''}</div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-sm font-bold tabular-nums ${r.type === 'credit' ? 'text-emerald-600' : 'text-slate-900'}">${r.type === 'credit' ? '+' : ''}${formatINR(r.amount)}</span>
-              ${isLogged
-                ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Logged</span>`
-                : `<button type="button" data-rec-log="${escapeHtml(r.id)}" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Log Now</button>`}
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-xl flex flex-col items-center justify-center shrink-0 border ${isLogged ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : (isDueOrPast ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-slate-100 border-slate-200 text-slate-600')}">
+              <span class="text-[9px] font-semibold uppercase leading-none opacity-75">Day</span>
+              <span class="text-xs font-bold tabular-nums leading-tight">${dueDay}</span>
             </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(r.name)}</p>
+                ${bankName ? `<span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700 font-semibold">${escapeHtml(bankName)}</span>` : ''}
+              </div>
+              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(r.category || 'Bills & Utilities')}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-right">
+              <div class="text-sm font-bold tabular-nums ${r.type === 'credit' ? 'text-emerald-600' : 'text-slate-900'}">${r.type === 'credit' ? '+' : ''}${formatINR(r.amount)}</div>
+              ${isLogged
+                ? `<span class="inline-block text-[10px] font-semibold text-emerald-600">✓ Logged</span>`
+                : `<button type="button" data-rec-log="${escapeHtml(r.id)}" class="mt-0.5 px-2.5 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">Log</button>`}
+            </div>
+            <button type="button" data-rec-edit="${escapeHtml(r.id)}" class="text-slate-400 hover:text-indigo-600 p-1 shrink-0" title="Rename"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button type="button" data-rec-del="${escapeHtml(r.id)}" class="text-slate-400 hover:text-rose-600 p-1 shrink-0" title="Delete">×</button>
           </div>
         </div>`;
     }).join('');
   }
   tbody.innerHTML = sorted.map(r => {
     const isLogged = r.lastLoggedMonth === curMonth;
+    const dueDay = Number(r.day) || 1;
+    const isDueOrPast = !isLogged && todayDay >= dueDay;
     const bankName = getRecurringBank(r);
     return `
       <tr>
-        <td class="px-3 py-1.5">
-          <input type="text" data-rec-name="${escapeHtml(r.id)}" class="rec-name-input w-full min-w-[130px] px-2 py-1 rounded border border-transparent hover:border-slate-200 focus:border-indigo-400 bg-transparent focus:bg-white text-xs font-medium text-slate-800 focus:outline-none" value="${escapeHtml(r.name)}" title="Click to edit name" />
+        <td class="px-3 py-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full shrink-0 ${isLogged ? 'bg-emerald-500' : (isDueOrPast ? 'bg-amber-500' : 'bg-slate-300')}"></span>
+            <span class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(r.name)}</span>
+          </div>
         </td>
-        <td class="px-3 py-2 text-slate-500">Day ${Number(r.day) || 1}</td>
-        <td class="px-3 py-2 text-slate-500">${escapeHtml(r.category || 'Bills & Utilities')}${bankName ? ` <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${escapeHtml(bankName)}</span>` : ''}</td>
-        <td class="px-3 py-2 text-right font-semibold tabular-nums ${r.type === 'credit' ? 'text-emerald-600' : 'text-slate-900'}">${r.type === 'credit' ? '+' : ''}${formatINR(r.amount)}</td>
-        <td class="px-3 py-2 text-center">
+        <td class="px-3 py-2.5">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold tabular-nums ${isLogged ? 'bg-emerald-50 text-emerald-700' : (isDueOrPast ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600')}">Day ${dueDay}</span>
+        </td>
+        <td class="px-3 py-2.5 text-slate-500">
+          <span class="text-xs">${escapeHtml(r.category || 'Bills & Utilities')}</span>
+          ${bankName ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700 font-semibold">${escapeHtml(bankName)}</span>` : ''}
+        </td>
+        <td class="px-3 py-2.5 text-right font-bold tabular-nums ${r.type === 'credit' ? 'text-emerald-600' : 'text-slate-900'}">${r.type === 'credit' ? '+' : ''}${formatINR(r.amount)}</td>
+        <td class="px-3 py-2.5 text-center">
           ${isLogged
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Logged</span>`
-            : `<button type="button" data-rec-log="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">Log Now</button>`}
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">✓ Logged</span>`
+            : `<button type="button" data-rec-log="${escapeHtml(r.id)}" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">Log</button>`}
         </td>
-        <td class="px-2 py-2 text-right">
+        <td class="px-2 py-2.5 text-right whitespace-nowrap">
+          <button type="button" data-rec-edit="${escapeHtml(r.id)}" class="text-slate-400 hover:text-indigo-600 p-1" title="Rename"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
           <button type="button" data-rec-del="${escapeHtml(r.id)}" class="text-slate-400 hover:text-rose-600 p-1" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
         </td>
       </tr>
     `;
   }).join('');
 
-  document.querySelectorAll('#recTableBody .rec-name-input, #recMobileList .rec-name-input').forEach(inp => {
-    inp.addEventListener('change', e => {
-      const id = e.currentTarget.dataset.recName;
-      const nextName = e.currentTarget.value.trim();
+  document.querySelectorAll('#recTableBody [data-rec-edit], #recMobileList [data-rec-edit]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const id = e.currentTarget.dataset.recEdit;
       const rec = (state.recurringItems || []).find(r => r.id === id);
-      if (rec && nextName) {
-        rec.name = nextName;
-        saveState();
-        renderDashboardRecurring();
-        showToast('Updated recurring name');
-      } else if (rec) {
-        e.currentTarget.value = rec.name;
-      }
+      if (!rec) return;
+      requestPrompt(
+        'Rename recurring item',
+        'Update the name shown in Due This Month and Scheduled EMIs.',
+        rec.name,
+        next => {
+          if (next && next.trim()) {
+            rec.name = next.trim();
+            saveState();
+            renderRecurring();
+            renderDashboardRecurring();
+            showToast('Updated recurring name');
+          }
+        }
+      );
     });
   });
   document.querySelectorAll('#recTableBody [data-rec-log], #recMobileList [data-rec-log]').forEach(btn => {

@@ -101,30 +101,68 @@ const selectedTxIds = new Set();
 let pendingAppConfirmAction = null;
 let appConfirmBound = false;
 
+function bindAppConfirmModal() {
+  const modal = document.getElementById('appConfirmModal');
+  if (!modal || appConfirmBound) return;
+  appConfirmBound = true;
+  const close = () => {
+    pendingAppConfirmAction = null;
+    modal.classList.add('hidden');
+  };
+  document.getElementById('btnCancelAppConfirm').addEventListener('click', close);
+  document.getElementById('btnConfirmAppConfirm').addEventListener('click', () => {
+    const fn = pendingAppConfirmAction;
+    const inp = document.getElementById('appConfirmInput');
+    const val = inp && !inp.classList.contains('hidden') ? inp.value : '';
+    close();
+    if (typeof fn === 'function') fn(val);
+  });
+  const inp = document.getElementById('appConfirmInput');
+  if (inp) {
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btnConfirmAppConfirm').click();
+      }
+    });
+  }
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+}
+
 function requestConfirm(title, message, onConfirm, confirmLabel = 'Yes, Delete') {
   const modal = document.getElementById('appConfirmModal');
   if (!modal) {
     if (confirm(message)) onConfirm();
     return;
   }
-  if (!appConfirmBound) {
-    appConfirmBound = true;
-    const close = () => {
-      pendingAppConfirmAction = null;
-      modal.classList.add('hidden');
-    };
-    document.getElementById('btnCancelAppConfirm').addEventListener('click', close);
-    document.getElementById('btnConfirmAppConfirm').addEventListener('click', () => {
-      const fn = pendingAppConfirmAction;
-      close();
-      if (typeof fn === 'function') fn();
-    });
-    modal.addEventListener('click', e => { if (e.target === modal) close(); });
-  }
-  pendingAppConfirmAction = onConfirm;
+  bindAppConfirmModal();
+  pendingAppConfirmAction = () => onConfirm();
   document.getElementById('appConfirmTitle').textContent = title;
   document.getElementById('appConfirmText').textContent = message;
-  document.getElementById('btnConfirmAppConfirm').textContent = confirmLabel;
+  const inp = document.getElementById('appConfirmInput');
+  if (inp) inp.classList.add('hidden');
+  const confirmBtn = document.getElementById('btnConfirmAppConfirm');
+  confirmBtn.textContent = confirmLabel;
+  confirmBtn.className = 'px-4 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700';
+  modal.classList.remove('hidden');
+}
+
+function requestPrompt(title, message, initialValue, onSave, confirmLabel = 'Save') {
+  const modal = document.getElementById('appConfirmModal');
+  if (!modal) return;
+  bindAppConfirmModal();
+  pendingAppConfirmAction = val => onSave(val);
+  document.getElementById('appConfirmTitle').textContent = title;
+  document.getElementById('appConfirmText').textContent = message;
+  const inp = document.getElementById('appConfirmInput');
+  if (inp) {
+    inp.value = initialValue || '';
+    inp.classList.remove('hidden');
+    setTimeout(() => { inp.focus(); inp.select && inp.select(); }, 30);
+  }
+  const confirmBtn = document.getElementById('btnConfirmAppConfirm');
+  confirmBtn.textContent = confirmLabel;
+  confirmBtn.className = 'px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700';
   modal.classList.remove('hidden');
 }
 

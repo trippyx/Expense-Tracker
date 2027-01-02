@@ -212,17 +212,41 @@ async function sbPush(txList = null, silent = false) {
   }
 }
 
+function setStartupSyncLoader(visible) {
+  const el = document.getElementById('startupSyncLoader');
+  if (!el) return;
+  if (visible) {
+    el.classList.remove('hidden', 'opacity-0');
+  } else {
+    el.classList.add('opacity-0');
+    setTimeout(() => el.classList.add('hidden'), 240);
+  }
+}
+
 async function tryRestoreSupabaseSession() {
   const client = initSupabaseClient();
   if (!client) return;
+  const hasCreds = Boolean(state.sbUrl && state.sbKey);
+  let safetyTimer = null;
+  if (hasCreds) {
+    setStartupSyncLoader(true);
+    safetyTimer = setTimeout(() => setStartupSyncLoader(false), 10000);
+  }
   try {
     const { data } = await client.auth.getSession();
     if (data && data.session && data.session.user) {
       sbUser = data.session.user;
       updateSupabaseUI();
-      sbPull(true);
+      const hdrLabel = document.getElementById('headerSyncLabel');
+      if (hdrLabel) hdrLabel.textContent = 'Syncing…';
+      await sbPull(true);
+      updateSupabaseUI();
     }
   } catch (e) { /* Ignore */ }
+  finally {
+    if (safetyTimer) clearTimeout(safetyTimer);
+    setStartupSyncLoader(false);
+  }
 }
 
 function maybeAutoPush(txList) {

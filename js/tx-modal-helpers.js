@@ -103,15 +103,32 @@ document.getElementById('mWealthLinkId').addEventListener('change', e => {
       document.getElementById('mCat').value = 'Loan';
       document.getElementById('mWealthAction').value = 'subtract';
     } else if (target.kind === 'investment') {
-      document.getElementById('mType').value = 'credit';
+      document.getElementById('mType').value = 'debit';
       document.getElementById('mCat').value = 'Investment';
-      document.getElementById('mWealthAction').value = 'subtract';
+      document.getElementById('mWealthAction').value = 'add';
+      updateModalBankLabel();
     } else if (target.kind === 'goal') {
       document.getElementById('mType').value = 'debit';
       document.getElementById('mWealthAction').value = 'add';
+      updateModalBankLabel();
     }
   }
   updateWealthPreview();
+});
+
+document.getElementById('mCat').addEventListener('change', e => {
+  if (e.target.value !== 'Investment' || document.getElementById('mEditId').value) return;
+  const linkSel = document.getElementById('mWealthLinkId');
+  if (!linkSel || linkSel.value) return;
+  const invs = (Array.isArray(state.wealthItems) ? state.wealthItems : []).filter(w => w.kind === 'investment');
+  const desc = (document.getElementById('mDesc').value || '').trim().toLowerCase();
+  const match = invs.length === 1
+    ? invs[0]
+    : invs.find(inv => desc && (desc.includes(inv.name.toLowerCase()) || inv.name.toLowerCase().includes(desc)));
+  if (match) {
+    linkSel.value = `investment:${match.id}`;
+    linkSel.dispatchEvent(new Event('change'));
+  }
 });
 
 document.getElementById('mWealthAction').addEventListener('change', e => {
